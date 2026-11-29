@@ -17,3 +17,13 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
   quando o IBGE cai) e catálogo de cobertura de rotas (`RotaIbge` / `@CobreRota`).
 - Perfis de publicação para GitHub Packages e Maven Central — este último desarmado por padrão até
   o `1.0.0`.
+- Núcleo da SDK: configuração imutável `IbgeClientConfig` (com `Builder`, `HttpClient` plugável e
+  User-Agent derivado da versão do build).
+- Transporte HTTP resiliente interno (`internal.HttpTransport`) sobre o `HttpClient` do JDK: novas
+  tentativas com backoff exponencial + jitter apenas em GET, respeito ao `Retry-After`, limitação de
+  vazão por host (`internal.Throttler`) e validação de `Content-Type` para rejeitar respostas não-JSON
+  (páginas de bloqueio). O método genérico aceita um `BodyHandler<T>`, preparando o caminho para
+  respostas binárias (malhas, arquivos) em ciclos futuros.
+- Hierarquia de exceções tipadas sob `IbgeException` (`IbgeApiException` → `IbgeClientException` /
+  `IbgeServerException`, `IbgeRateLimitException`, `IbgeSerializationException`) com o corpo de erro do
+  IBGE interpretado em `ErroIbge`.
