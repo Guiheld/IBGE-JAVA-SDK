@@ -32,6 +32,7 @@ limitação de vazão). Dependência única em tempo de execução: Jackson.
 
 ```java
 import solutions.held.ibge.IbgeClient;
+import solutions.held.ibge.localidades.Escopo;
 import solutions.held.ibge.model.localidades.Uf;
 
 IbgeClient ibge = IbgeClient.criar();
@@ -44,6 +45,11 @@ ibge.localidades().buscarEstadoPorSigla("sp");   // idem, pela sigla
 // Mesorregiões e microrregiões (com a UF e a região aninhadas)
 ibge.localidades().listarMesorregioes();
 ibge.localidades().buscarMicrorregiao(33018);    // Optional<Microrregiao>
+
+// Municípios, distritos e subdistritos — por id ou por recorte territorial (Escopo)
+ibge.localidades().buscarMunicipio(3550308L);         // Optional<Municipio> (São Paulo)
+ibge.localidades().listarMunicipios(Escopo.uf(Uf.RR)); // municípios de Roraima
+ibge.localidades().listarDistritos(Escopo.municipio(3550308L));
 ```
 
 As buscas por identificador devolvem `Optional`; as listagens, `List` imutável e nunca nula. O IBGE

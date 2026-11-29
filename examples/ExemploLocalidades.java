@@ -1,14 +1,17 @@
 import java.util.List;
 import solutions.held.ibge.IbgeClient;
+import solutions.held.ibge.localidades.Escopo;
 import solutions.held.ibge.model.localidades.Estado;
 import solutions.held.ibge.model.localidades.GrandeRegiao;
 import solutions.held.ibge.model.localidades.Mesorregiao;
 import solutions.held.ibge.model.localidades.Microrregiao;
+import solutions.held.ibge.model.localidades.Municipio;
 import solutions.held.ibge.model.localidades.Uf;
 
 /**
  * Exemplo de uso da sub-API de Localidades (divisão territorial do Brasil): regiões, estados,
- * mesorregiões e microrregiões, mais os identificadores tipados {@link Uf} e {@link GrandeRegiao}.
+ * mesorregiões, microrregiões, municípios, distritos e subdistritos — incluindo o recorte territorial
+ * por {@link Escopo} —, mais os identificadores tipados {@link Uf} e {@link GrandeRegiao}.
  *
  * @author Guilherme A. Held
  * @since 29/11/2026
@@ -89,6 +92,23 @@ public final class ExemploLocalidades {
                 microrregiao.mesorregiao().nome(),
                 microrregiao.mesorregiao().uf().sigla(),
                 microrregiao.mesorregiao().uf().regiao().sigla());
+
+        System.out.println();
+        System.out.println("== Municípios: as duas cadeias regionais e o recorte por UF ==");
+        ibge.localidades().buscarMunicipio(3550308L).ifPresent(municipio -> {
+            System.out.println("Município 3550308 = " + municipio.nome());
+            System.out.printf(
+                    "  clássica  : micro %s / meso %s / UF %s%n",
+                    municipio.microrregiao().nome(),
+                    municipio.microrregiao().mesorregiao().nome(),
+                    municipio.microrregiao().mesorregiao().uf().sigla());
+            System.out.printf(
+                    "  2017      : imediata %s / intermediária %s%n",
+                    municipio.regiaoImediata().nome(),
+                    municipio.regiaoImediata().regiaoIntermediaria().nome());
+        });
+        List<Municipio> deRoraima = ibge.localidades().listarMunicipios(Escopo.uf(Uf.RR));
+        System.out.println("Municípios de Roraima (recorte por UF): " + deRoraima.size());
 
         System.out.println();
         System.out.println("== Não encontrado vira Optional vazio (não lança erro) ==");

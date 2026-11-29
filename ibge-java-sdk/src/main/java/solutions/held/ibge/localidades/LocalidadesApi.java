@@ -5,22 +5,27 @@ import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
 import solutions.held.ibge.internal.HttpTransport;
+import solutions.held.ibge.model.localidades.Distrito;
 import solutions.held.ibge.model.localidades.Estado;
 import solutions.held.ibge.model.localidades.GrandeRegiao;
 import solutions.held.ibge.model.localidades.Mesorregiao;
 import solutions.held.ibge.model.localidades.Microrregiao;
+import solutions.held.ibge.model.localidades.Municipio;
 import solutions.held.ibge.model.localidades.Regiao;
+import solutions.held.ibge.model.localidades.Subdistrito;
 import solutions.held.ibge.model.localidades.Uf;
 
 /**
  * Sub-API de Localidades do IBGE: a divisão político-administrativa e geográfica do Brasil.
  *
  * <p>
- *     Neste ciclo cobre a hierarquia clássica — regiões, estados (UFs), mesorregiões e microrregiões.
- *     Cada recurso oferece a listagem completa ({@code listar...}) e a busca por identificador
- *     ({@code buscar...}). As buscas por identificador são tolerantes a uma peculiaridade da API: o
- *     IBGE devolve {@code HTTP 200} com um array vazio (não {@code 404}) quando o identificador não
- *     existe, o que esta sub-API traduz para um {@link Optional} vazio.
+ *     Cobre a divisão político-administrativa e geográfica do Brasil: regiões, estados (UFs),
+ *     mesorregiões, microrregiões, municípios, distritos e subdistritos. Cada recurso oferece a
+ *     listagem completa ({@code listar...}) e a busca por identificador ({@code buscar...}); municípios,
+ *     distritos e subdistritos também podem ser listados por recorte territorial
+ *     ({@code listar...(Escopo)}). As buscas por identificador são tolerantes a uma peculiaridade da
+ *     API: o IBGE devolve {@code HTTP 200} com um array vazio (não {@code 404}) quando o identificador
+ *     não existe, o que esta sub-API traduz para um {@link Optional} vazio.
  * </p>
  *
  * <p>É imutável, sem estado e segura para uso concorrente. Obtenha-a por {@link
@@ -177,5 +182,108 @@ public final class LocalidadesApi {
      */
     public Optional<Microrregiao> buscarMicrorregiao(int id) {
         return this.transporte.obterUnico(this.urlBase + CAMINHO + "/microrregioes/" + id, Microrregiao.class);
+    }
+
+    /**
+     * Lista todos os municípios do Brasil.
+     *
+     * @return a lista imutável de municípios
+     * @since 29/11/2026
+     */
+    public List<Municipio> listarMunicipios() {
+        return this.transporte.obterLista(this.urlBase + CAMINHO + "/municipios", Municipio.class);
+    }
+
+    /**
+     * Lista os municípios contidos em um recorte territorial (por exemplo, uma UF ou uma mesorregião).
+     *
+     * @param escopo recorte-pai (de região a microrregião)
+     * @return a lista imutável de municípios do recorte, vazia quando não há dados
+     * @throws NullPointerException quando {@code escopo} é nulo
+     * @since 29/11/2026
+     */
+    public List<Municipio> listarMunicipios(Escopo escopo) {
+        Objects.requireNonNull(escopo, "escopo não pode ser nulo.");
+        return this.transporte.obterLista(this.urlBase + CAMINHO + escopo.caminho() + "/municipios", Municipio.class);
+    }
+
+    /**
+     * Busca um município pelo código numérico do IBGE.
+     *
+     * @param id código do município (por exemplo, {@code 3550308} para São Paulo)
+     * @return o município, ou vazio quando não encontrado
+     * @since 29/11/2026
+     */
+    public Optional<Municipio> buscarMunicipio(long id) {
+        return this.transporte.obterUnico(this.urlBase + CAMINHO + "/municipios/" + id, Municipio.class);
+    }
+
+    /**
+     * Lista todos os distritos do Brasil.
+     *
+     * @return a lista imutável de distritos
+     * @since 29/11/2026
+     */
+    public List<Distrito> listarDistritos() {
+        return this.transporte.obterLista(this.urlBase + CAMINHO + "/distritos", Distrito.class);
+    }
+
+    /**
+     * Lista os distritos contidos em um recorte territorial.
+     *
+     * @param escopo recorte-pai (de região a município)
+     * @return a lista imutável de distritos do recorte, vazia quando não há dados
+     * @throws NullPointerException quando {@code escopo} é nulo
+     * @since 29/11/2026
+     */
+    public List<Distrito> listarDistritos(Escopo escopo) {
+        Objects.requireNonNull(escopo, "escopo não pode ser nulo.");
+        return this.transporte.obterLista(this.urlBase + CAMINHO + escopo.caminho() + "/distritos", Distrito.class);
+    }
+
+    /**
+     * Busca um distrito pelo código numérico do IBGE.
+     *
+     * @param id código do distrito (nove dígitos)
+     * @return o distrito, ou vazio quando não encontrado
+     * @since 29/11/2026
+     */
+    public Optional<Distrito> buscarDistrito(long id) {
+        return this.transporte.obterUnico(this.urlBase + CAMINHO + "/distritos/" + id, Distrito.class);
+    }
+
+    /**
+     * Lista todos os subdistritos do Brasil.
+     *
+     * @return a lista imutável de subdistritos
+     * @since 29/11/2026
+     */
+    public List<Subdistrito> listarSubdistritos() {
+        return this.transporte.obterLista(this.urlBase + CAMINHO + "/subdistritos", Subdistrito.class);
+    }
+
+    /**
+     * Lista os subdistritos contidos em um recorte territorial.
+     *
+     * @param escopo recorte-pai (de região a distrito)
+     * @return a lista imutável de subdistritos do recorte, vazia quando não há dados
+     * @throws NullPointerException quando {@code escopo} é nulo
+     * @since 29/11/2026
+     */
+    public List<Subdistrito> listarSubdistritos(Escopo escopo) {
+        Objects.requireNonNull(escopo, "escopo não pode ser nulo.");
+        return this.transporte.obterLista(
+                this.urlBase + CAMINHO + escopo.caminho() + "/subdistritos", Subdistrito.class);
+    }
+
+    /**
+     * Busca um subdistrito pelo código numérico do IBGE.
+     *
+     * @param id código do subdistrito (onze dígitos)
+     * @return o subdistrito, ou vazio quando não encontrado
+     * @since 29/11/2026
+     */
+    public Optional<Subdistrito> buscarSubdistrito(long id) {
+        return this.transporte.obterUnico(this.urlBase + CAMINHO + "/subdistritos/" + id, Subdistrito.class);
     }
 }

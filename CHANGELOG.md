@@ -34,3 +34,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
   `Microrregiao`) e os identificadores tipados `Uf` (27) e `GrandeRegiao` (5). As buscas por
   identificador normalizam a peculiaridade do IBGE de devolver `200 []` (em vez de `404`) para
   inexistentes, traduzindo-a para `Optional` vazio.
+- Localidades: **municípios, distritos e subdistritos** — listar, buscar por id e listar por recorte
+  territorial via o tipo tipado `Escopo` (`Escopo.uf(Uf.SP)`, `Escopo.municipio(id)`, …). Os modelos
+  `Municipio`, `Distrito` e `Subdistrito` ecoam o aninhamento completo, incluindo as duas hierarquias
+  regionais do município (microrregião clássica e região imediata/intermediária de 2017).
