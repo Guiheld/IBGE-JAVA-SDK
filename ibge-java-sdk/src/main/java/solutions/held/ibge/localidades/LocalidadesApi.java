@@ -5,10 +5,12 @@ import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
 import solutions.held.ibge.internal.HttpTransport;
+import solutions.held.ibge.internal.QueryParams;
 import solutions.held.ibge.model.localidades.AglomeracaoUrbana;
 import solutions.held.ibge.model.localidades.Distrito;
 import solutions.held.ibge.model.localidades.Estado;
 import solutions.held.ibge.model.localidades.GrandeRegiao;
+import solutions.held.ibge.model.localidades.LocalidadeNivelada;
 import solutions.held.ibge.model.localidades.Mesorregiao;
 import solutions.held.ibge.model.localidades.Microrregiao;
 import solutions.held.ibge.model.localidades.Municipio;
@@ -34,6 +36,14 @@ import solutions.held.ibge.model.localidades.Uf;
  *     ({@code listar...(Escopo)}). As buscas por identificador são tolerantes a uma peculiaridade da
  *     API: o IBGE devolve {@code HTTP 200} com um array vazio (não {@code 404}) quando o identificador
  *     não existe, o que esta sub-API traduz para um {@link Optional} vazio.
+ * </p>
+ *
+ * <p>
+ *     Além das listagens tipadas, a sub-API oferece a projeção <em>nivelada</em>
+ *     ({@link #listarNivelado(RecursoNivelavel)} e sobrecargas): uma visão plana e denormalizada do
+ *     recurso — útil para exportação tabular — em que toda a hierarquia vira chaves hifenizadas de um
+ *     {@link LocalidadeNivelada}. A projeção aceita recorte territorial ({@link Escopo}) e ordenação
+ *     server-side ({@link OrdenacaoLocalidade}).
  * </p>
  *
  * <p>É imutável, sem estado e segura para uso concorrente. Obtenha-a por {@link
@@ -471,5 +481,86 @@ public final class LocalidadesApi {
             return Optional.empty();
         }
         return this.transporte.obterUnico(this.urlBase + CAMINHO + "/paises/" + m49, PaisLocalidade.class);
+    }
+
+    /**
+     * Lista um recurso na projeção nivelada ({@code view=nivelado}): um mapa plano por item, com toda a
+     * hierarquia denormalizada em chaves hifenizadas.
+     *
+     * @param recurso o recurso a projetar (apenas os que a API nivela — ver {@link RecursoNivelavel})
+     * @return a lista imutável de itens nivelados, vazia quando não há dados
+     * @throws NullPointerException quando {@code recurso} é nulo
+     * @since 29/11/2026
+     */
+    public List<LocalidadeNivelada> listarNivelado(RecursoNivelavel recurso) {
+        return this.consultarNivelado(recurso, null, null);
+    }
+
+    /**
+     * Lista um recurso na projeção nivelada, com ordenação server-side.
+     *
+     * @param recurso o recurso a projetar
+     * @param ordenacao critério de ordenação
+     * @return a lista imutável de itens nivelados, vazia quando não há dados
+     * @throws NullPointerException quando {@code recurso} ou {@code ordenacao} é nulo
+     * @since 29/11/2026
+     */
+    public List<LocalidadeNivelada> listarNivelado(RecursoNivelavel recurso, OrdenacaoLocalidade ordenacao) {
+        Objects.requireNonNull(ordenacao, "ordenacao não pode ser nula.");
+        return this.consultarNivelado(recurso, null, ordenacao);
+    }
+
+    /**
+     * Lista, na projeção nivelada, um recurso contido em um recorte territorial.
+     *
+     * <p>Vale a mesma matriz pai&rarr;filho das listagens tipadas (ver {@link Escopo}): um recorte
+     * inválido para o recurso é recusado pelo IBGE com {@code HTTP 404}, traduzido para a exceção de
+     * cliente correspondente.</p>
+     *
+     * @param recurso o recurso a projetar
+     * @param escopo recorte-pai
+     * @return a lista imutável de itens nivelados do recorte, vazia quando não há dados
+     * @throws NullPointerException quando {@code recurso} ou {@code escopo} é nulo
+     * @since 29/11/2026
+     */
+    public List<LocalidadeNivelada> listarNivelado(RecursoNivelavel recurso, Escopo escopo) {
+        Objects.requireNonNull(escopo, "escopo não pode ser nulo.");
+        return this.consultarNivelado(recurso, escopo, null);
+    }
+
+    /**
+     * Lista, na projeção nivelada, um recurso contido em um recorte territorial, com ordenação
+     * server-side.
+     *
+     * @param recurso o recurso a projetar
+     * @param escopo recorte-pai
+     * @param ordenacao critério de ordenação
+     * @return a lista imutável de itens nivelados do recorte, vazia quando não há dados
+     * @throws NullPointerException quando {@code recurso}, {@code escopo} ou {@code ordenacao} é nulo
+     * @since 29/11/2026
+     */
+    public List<LocalidadeNivelada> listarNivelado(
+            RecursoNivelavel recurso, Escopo escopo, OrdenacaoLocalidade ordenacao) {
+        Objects.requireNonNull(escopo, "escopo não pode ser nulo.");
+        Objects.requireNonNull(ordenacao, "ordenacao não pode ser nula.");
+        return this.consultarNivelado(recurso, escopo, ordenacao);
+    }
+
+    private List<LocalidadeNivelada> consultarNivelado(
+            RecursoNivelavel recurso, Escopo escopo, OrdenacaoLocalidade ordenacao) {
+        Objects.requireNonNull(recurso, "recurso não pode ser nulo.");
+        StringBuilder url = new StringBuilder(this.urlBase).append(CAMINHO);
+        if (escopo != null) {
+            url.append(escopo.caminho());
+        }
+        url.append(recurso.caminho());
+        QueryParams parametros = new QueryParams().adicionar("view", "nivelado");
+        if (ordenacao != null) {
+            parametros.adicionar("orderBy", ordenacao.parametro());
+        }
+        url.append('?').append(parametros.paraQueryString());
+        return this.transporte.obterListaDeMapas(url.toString()).stream()
+                .map(LocalidadeNivelada::new)
+                .toList();
     }
 }
