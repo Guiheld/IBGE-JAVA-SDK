@@ -1,0 +1,17 @@
+name: Feature / sub-API
+description: Propor um recurso ou a cobertura de um endpoint
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: proposta
+    attributes:
+      label: Proposta
+      description: O que você gostaria de ver na SDK e por quê.
+    validations:
+      required: true
+  - type: input
+    id: endpoint
+    attributes:
+      label: Endpoint / sub-API do IBGE (se aplicável)
+    validations:
+      required: false

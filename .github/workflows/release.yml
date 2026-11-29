@@ -1,0 +1,113 @@
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag a ser criada (ex.: v0.1.0)"
+        required: true
+        type: string
+      title:
+        description: "Título do release"
+        required: true
+        type: string
+        default: "IBGE-JAVA-SDK"
+      description:
+        description: "Descrição / notas do release"
+        required: true
+        type: string
+        default: >-
+          SDK Java 17 para as APIs de dados públicas do IBGE (servicodados.ibge.gov.br).
+          Modelos imutáveis, enums tipados e transporte resiliente (retry/backoff/throttle).
+          Dependência única em runtime: Jackson.
+      maven_central:
+        description: "Publicar no Maven Central (manter FALSE durante o 0.x; só no 1.0.0)"
+        required: false
+        type: boolean
+        default: false
+      github_packages:
+        description: "Publicar no GitHub Packages"
+        required: false
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Publicar release
+    runs-on: ubuntu-latest
+    if: github.actor == 'Guiheld'
+    environment: release
+    permissions:
+      contents: write # criar a tag e o release
+      packages: write # publicar no GitHub Packages
+    steps:
+      - name: Checkout (master)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: master
+          fetch-depth: 0
+
+      - name: Derivar a versão a partir da tag
+        id: ver
+        env:
+          TAG: ${{ inputs.tag }}
+        run: echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
+
+      - name: JDK 17 (base, para versions:set)
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          java-version: "17"
+          distribution: temurin
+          cache: maven
+
+      - name: Ajustar a versão do projeto
+        run: mvn -B -ntp versions:set -DnewVersion=${{ steps.ver.outputs.version }} -DgenerateBackupPoms=false
+
+      # ---------------- Maven Central (opcional; desarmado até o 1.0.0) ----------------
+      - name: Importar GPG + credenciais do Central
+        if: ${{ inputs.maven_central }}
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          java-version: "17"
+          distribution: temurin
+          cache: maven
+          server-id: central
+          server-username: CENTRAL_USERNAME
+          server-password: CENTRAL_PASSWORD
+          gpg-private-key: ${{ secrets.GPG_PRIVATE_KEY }}
+          gpg-passphrase-env-var: GPG_PASSPHRASE
+
+      - name: Publicar no Maven Central
+        if: ${{ inputs.maven_central }}
+        env:
+          CENTRAL_USERNAME: ${{ secrets.CENTRAL_USERNAME }}
+          CENTRAL_PASSWORD: ${{ secrets.CENTRAL_PASSWORD }}
+          GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+        run: mvn -B -ntp -Prelease clean deploy
+
+      # ---------------- GitHub Packages ----------------
+      - name: Reconfigurar credenciais para o GitHub Packages
+        if: ${{ inputs.github_packages }}
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          java-version: "17"
+          distribution: temurin
+          server-id: github
+
+      - name: Publicar no GitHub Packages
+        if: ${{ inputs.github_packages }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: mvn -B -ntp -Pgithub deploy
+
+      # ---------------- Tag + Release ----------------
+      - name: Criar a tag e o release no GitHub
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ inputs.tag }}
+          TITLE: ${{ inputs.title }}
+          BODY: ${{ inputs.description }}
+        run: gh release create "$TAG" --target master --title "$TITLE" --notes "$BODY"

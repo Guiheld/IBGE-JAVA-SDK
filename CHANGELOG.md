@@ -1,0 +1,19 @@
+# Changelog
+
+Todas as mudanças relevantes deste projeto serão documentadas neste arquivo.
+
+O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto adota o
+[Versionamento Semântico](https://semver.org/lang/pt-BR/).
+
+## [0.1.0] — Não lançado
+
+### Adicionado
+- Esqueleto do reator Maven multi-módulo: `ibge-dados-parent` agregando o core `ibge-java-sdk` e o
+  `ibge-java-sdk-spring-boot-starter`.
+- Integração contínua (`mvn verify` na matriz JDK 17/21/25) com Spotless + palantir-java-format e um
+  _health-check_ do IBGE que habilita os testes ao vivo quando o serviço está no ar (e os pula, com
+  aviso, quando está fora).
+- Arcabouço de testes: anotação `@RequerIbge` (testes contra o endpoint real, pulados com segurança
+  quando o IBGE cai) e catálogo de cobertura de rotas (`RotaIbge` / `@CobreRota`).
+- Perfis de publicação para GitHub Packages e Maven Central — este último desarmado por padrão até
+  o `1.0.0`.

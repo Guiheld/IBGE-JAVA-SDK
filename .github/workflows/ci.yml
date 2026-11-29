@@ -1,0 +1,57 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Testes (JDK ${{ matrix.java }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # LTS a partir do piso do projeto (release 17): 17, 21 e 25.
+        java: ["17", "21", "25"]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Configurar JDK ${{ matrix.java }}
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          java-version: ${{ matrix.java }}
+          distribution: temurin
+          cache: maven
+
+      # Testes ao vivo batem nos endpoints reais do IBGE. Antes de rodar, checa se o serviço
+      # está no ar: se estiver, a suíte ao vivo roda; se não, ela é pulada e a run recebe um
+      # aviso (warning), sem travar o merge por indisponibilidade do governo.
+      - name: Health-check do IBGE (decide testes ao vivo)
+        id: ibge
+        shell: bash
+        run: |
+          if curl -fsS --max-time 15 --retry 2 --retry-delay 3 \
+               -A "ibge-java-sdk-ci-healthcheck" \
+               "https://servicodados.ibge.gov.br/api/v1/localidades/regioes" -o /dev/null; then
+            echo "up=true" >> "$GITHUB_OUTPUT"
+            echo "IBGE no ar: testes ao vivo habilitados."
+          else
+            echo "up=false" >> "$GITHUB_OUTPUT"
+            echo "::warning title=IBGE indisponível::Esta run não conseguiu testar ao vivo (IBGE fora do ar); os testes com a tag @ao-vivo foram pulados."
+          fi
+
+      - name: Build, testes e formatação (verify)
+        shell: bash
+        run: |
+          if [ "${{ steps.ibge.outputs.up }}" = "true" ]; then
+            mvn -B -ntp verify
+          else
+            mvn -B -ntp verify -DexcludedGroups=ao-vivo
+          fi

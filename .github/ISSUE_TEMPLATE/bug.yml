@@ -1,0 +1,30 @@
+name: Bug
+description: Relatar um problema na SDK
+labels: ["bug"]
+body:
+  - type: textarea
+    id: descricao
+    attributes:
+      label: Descrição
+      description: O que aconteceu e o que você esperava.
+    validations:
+      required: true
+  - type: textarea
+    id: reproducao
+    attributes:
+      label: Como reproduzir
+      description: Passos, trecho de código e, se possível, a resposta do IBGE.
+    validations:
+      required: true
+  - type: input
+    id: versao
+    attributes:
+      label: Versão da SDK
+    validations:
+      required: true
+  - type: input
+    id: jdk
+    attributes:
+      label: Versão do JDK
+    validations:
+      required: false
