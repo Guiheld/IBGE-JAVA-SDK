@@ -1,5 +1,6 @@
 package solutions.held.ibge.internal;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.IOException;
 import java.net.URI;
@@ -30,8 +31,8 @@ import solutions.held.ibge.exception.IbgeServerException;
  *     {@link #executar(HttpRequest, HttpResponse.BodyHandler)} recebe um {@link HttpResponse.BodyHandler}
  *     e devolve a resposta já submetida à política de resiliência — o que permite, além do JSON, obter
  *     respostas binárias (malhas, arquivos) em ciclos futuros. Sobre essa função, os auxiliares
- *     {@link #obterObjeto(String, Class)} e {@link #obterLista(String, Class)} validam o
- *     {@code Content-Type} e desserializam o JSON.
+ *     {@link #obterObjeto(String, Class)}, {@link #obterLista(String, Class)} e
+ *     {@link #obterUnico(String, Class)} validam o {@code Content-Type} e desserializam o JSON.
  * </p>
  *
  * @author Guilherme A. Held
@@ -136,8 +137,13 @@ public final class HttpTransport {
             }
 
             int status = resposta.statusCode();
+            if (status == 204 || (status >= 200 && status < 300)) {
+                return resposta;
+            }
+
+            // A partir daqui é erro: só então decodifica o corpo (evita decodificar payloads de
+            // sucesso, que podem ter vários MB, duas vezes — aqui e depois no Jackson).
             String corpo = textoDoCorpo(resposta.body());
-            if ((status >= 200 && status < 300)) return resposta;
             if (status == 429) {
                 Duration tempoEspera = this.lerRetryAfter(resposta).orElse(null);
                 if (tentativa < maxTentativas) {
@@ -215,6 +221,46 @@ public final class HttpTransport {
             return itens == null ? List.of() : List.copyOf(itens);
         } catch (IOException e) {
             throw new IbgeSerializationException("Falha ao desserializar a lista da resposta do IBGE.", e);
+        }
+    }
+
+    /**
+     * Consulta um recurso único do IBGE que ora devolve um objeto, ora um array, no mesmo caminho.
+     *
+     * <p>
+     *     Várias rotas de item do IBGE (por exemplo {@code /localidades/estados/{id}}) devolvem um
+     *     <strong>objeto</strong> quando o identificador existe, mas um <strong>array vazio</strong>
+     *     ({@code []}) com {@code HTTP 200} quando não existe — nunca {@code 404}. Esta função normaliza
+     *     os dois casos: desserializa o objeto quando presente, trata o array vazio (ou {@code 204} /
+     *     corpo vazio) como ausência e, se vier um array não vazio, usa o primeiro elemento.
+     * </p>
+     *
+     * @param <T> tipo esperado
+     * @param url URL completa do recurso
+     * @param tipo classe a desserializar
+     * @return o recurso desserializado, ou vazio quando não encontrado
+     * @since 29/11/2026
+     */
+    public <T> Optional<T> obterUnico(String url, Class<T> tipo) {
+        HttpResponse<byte[]> resposta = this.executar(this.montar(url), HttpResponse.BodyHandlers.ofByteArray());
+        byte[] corpo = resposta.body();
+        if (resposta.statusCode() == 204 || corpo == null || corpo.length == 0) {
+            return Optional.empty();
+        }
+        this.exigirJson(resposta, corpo);
+        try {
+            JsonNode raiz = this.objectMapper.readTree(corpo);
+            if (raiz.isArray()) {
+                return raiz.isEmpty()
+                        ? Optional.empty()
+                        : Optional.ofNullable(this.objectMapper.treeToValue(raiz.get(0), tipo));
+            }
+            if (raiz.isObject()) {
+                return Optional.ofNullable(this.objectMapper.treeToValue(raiz, tipo));
+            }
+            return Optional.empty();
+        } catch (IOException e) {
+            throw new IbgeSerializationException("Falha ao desserializar o recurso único do IBGE.", e);
         }
     }
 
