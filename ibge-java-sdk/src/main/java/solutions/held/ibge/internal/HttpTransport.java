@@ -1,5 +1,6 @@
 package solutions.held.ibge.internal;
 
+import com.fasterxml.jackson.databind.JavaType;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.IOException;
@@ -9,8 +10,10 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ThreadLocalRandom;
 import solutions.held.ibge.IbgeClientConfig;
@@ -221,6 +224,41 @@ public final class HttpTransport {
             return itens == null ? List.of() : List.copyOf(itens);
         } catch (IOException e) {
             throw new IbgeSerializationException("Falha ao desserializar a lista da resposta do IBGE.", e);
+        }
+    }
+
+    /**
+     * Consulta um recurso que devolve um array JSON de objetos planos (projeção {@code view=nivelado}) e
+     * o desserializa em uma lista imutável de mapas.
+     *
+     * <p>
+     *     A visão nivelada do IBGE não tem esquema fixo — cada recurso devolve seu próprio conjunto de
+     *     chaves hifenizadas, com valores de tipos variados ({@link String}, {@link Integer},
+     *     {@link Long}) e, por vezes, {@code null}. Por isso o retorno é uma lista de mapas
+     *     {@code String -> Object}, e não de um tipo de domínio. A lista externa é imutável; os mapas
+     *     preservam a ordem das chaves tal como vieram na resposta.
+     * </p>
+     *
+     * @param url URL completa do recurso (já com {@code view=nivelado})
+     * @return a lista imutável de mapas, ou lista vazia quando a resposta é vazia
+     * @since 29/11/2026
+     */
+    public List<Map<String, Object>> obterListaDeMapas(String url) {
+        HttpResponse<byte[]> resposta = this.executar(this.montar(url), HttpResponse.BodyHandlers.ofByteArray());
+        byte[] corpo = resposta.body();
+        if (resposta.statusCode() == 204 || corpo == null || corpo.length == 0) {
+            return List.of();
+        }
+        this.exigirJson(resposta, corpo);
+        try {
+            JavaType tipoMapa = this.objectMapper
+                    .getTypeFactory()
+                    .constructMapType(LinkedHashMap.class, String.class, Object.class);
+            JavaType tipoLista = this.objectMapper.getTypeFactory().constructCollectionType(List.class, tipoMapa);
+            List<Map<String, Object>> itens = this.objectMapper.readValue(corpo, tipoLista);
+            return itens == null ? List.of() : List.copyOf(itens);
+        } catch (IOException e) {
+            throw new IbgeSerializationException("Falha ao desserializar a lista nivelada da resposta do IBGE.", e);
         }
     }
 

@@ -1,8 +1,11 @@
 import java.util.List;
 import solutions.held.ibge.IbgeClient;
 import solutions.held.ibge.localidades.Escopo;
+import solutions.held.ibge.localidades.OrdenacaoLocalidade;
+import solutions.held.ibge.localidades.RecursoNivelavel;
 import solutions.held.ibge.model.localidades.Estado;
 import solutions.held.ibge.model.localidades.GrandeRegiao;
+import solutions.held.ibge.model.localidades.LocalidadeNivelada;
 import solutions.held.ibge.model.localidades.Mesorregiao;
 import solutions.held.ibge.model.localidades.Microrregiao;
 import solutions.held.ibge.model.localidades.Municipio;
@@ -15,8 +18,8 @@ import solutions.held.ibge.model.localidades.Uf;
  * Exemplo de uso da sub-API de Localidades (divisão territorial do Brasil): regiões, estados,
  * mesorregiões, microrregiões, municípios, distritos e subdistritos, as regiões intermediárias e
  * imediatas (divisão de 2017), e ainda as regiões metropolitanas, aglomerações urbanas e países —
- * incluindo o recorte territorial por {@link Escopo} — e os identificadores tipados {@link Uf} e
- * {@link GrandeRegiao}.
+ * incluindo o recorte territorial por {@link Escopo}, a projeção nivelada ({@code view=nivelado}) com
+ * ordenação server-side, e os identificadores tipados {@link Uf} e {@link GrandeRegiao}.
  *
  * @author Guilherme A. Held
  * @since 29/11/2026
@@ -148,6 +151,19 @@ public final class ExemploLocalidades {
                         pais.id().isoAlpha2(),
                         pais.id().isoAlpha3(),
                         pais.subRegiao().regiao().nome()));
+
+        System.out.println();
+        System.out.println("== Projeção nivelada (view=nivelado) + ordenação server-side ==");
+        List<LocalidadeNivelada> municipiosNivelados =
+                ibge.localidades().listarNivelado(RecursoNivelavel.MUNICIPIOS, OrdenacaoLocalidade.POR_NOME);
+        System.out.println("Municípios nivelados (ordenados por nome): " + municipiosNivelados.size());
+        municipiosNivelados.stream().findFirst().ifPresent(m -> System.out.printf(
+                "  1º por nome = %s (id %d) — micro %s / UF %s / região %s%n",
+                m.texto("municipio-nome").orElse("—"),
+                m.longo("municipio-id").orElse(0),
+                m.texto("microrregiao-nome").orElse("—"),
+                m.texto("UF-sigla").orElse("—"),
+                m.texto("regiao-nome").orElse("—")));
 
         System.out.println();
         System.out.println("== Não encontrado vira Optional vazio (não lança erro) ==");

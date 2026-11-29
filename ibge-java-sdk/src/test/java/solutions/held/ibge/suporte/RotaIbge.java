@@ -100,5 +100,11 @@ public enum RotaIbge {
     PAISES_LISTAR,
 
     /** {@code GET /localidades/paises/{M49}} — busca um país pelo código M49. */
-    PAISES_BUSCAR
+    PAISES_BUSCAR,
+
+    /** {@code GET /localidades/{recurso}?view=nivelado} — projeção nivelada (mapa plano) de um recurso. */
+    LOCALIDADES_VIEW_NIVELADO,
+
+    /** {@code GET /localidades/{recurso}?orderBy=...} — ordenação server-side (por id ou nome). */
+    LOCALIDADES_ORDER_BY
 }

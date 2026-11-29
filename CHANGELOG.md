@@ -49,3 +49,9 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
   classificação mundial região/sub-região/região intermediária. Modelos novos: `RegiaoMetropolitana`,
   `SubRegiaoMetropolitana`, `AglomeracaoUrbana`, `MunicipioResumo`, `PaisLocalidade`,
   `IdentificadorPais`, `RegiaoPais`, `SubRegiaoPais`, `RegiaoIntermediariaPais`.
+- Localidades: **projeção nivelada e ordenação** — `listarNivelado(RecursoNivelavel, …)` expõe a visão
+  `view=nivelado` do IBGE (um mapa plano por item, com toda a hierarquia denormalizada em chaves
+  hifenizadas — útil para exportação tabular) como `LocalidadeNivelada`, com acessores tipados e seguros
+  (`texto`, `inteiro` com guarda de estouro, `longo`) e recorte territorial opcional; a ordenação
+  server-side (`OrdenacaoLocalidade`, `orderBy=id|nome`) é oferecida sobre essa projeção. Modelo novo:
+  `LocalidadeNivelada`; enums novos: `RecursoNivelavel`, `OrdenacaoLocalidade`.

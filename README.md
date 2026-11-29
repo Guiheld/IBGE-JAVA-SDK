@@ -61,6 +61,11 @@ ibge.localidades().buscarRegiaoMetropolitana("00101");            // Optional<Re
 ibge.localidades().listarRegioesMetropolitanas(Escopo.uf(Uf.SP)); // RMs de São Paulo
 ibge.localidades().listarAglomeracoesUrbanas();
 ibge.localidades().buscarPais(76);                                // Optional<PaisLocalidade> (Brasil, pelo código M49)
+
+// Projeção nivelada (view=nivelado): mapa plano por item, com ordenação server-side opcional
+ibge.localidades().listarNivelado(RecursoNivelavel.MUNICIPIOS, OrdenacaoLocalidade.POR_NOME)
+        .get(0).texto("UF-sigla");                                // List<LocalidadeNivelada>; chaves hifenizadas
+ibge.localidades().listarNivelado(RecursoNivelavel.ESTADOS, Escopo.regiao(GrandeRegiao.SUL)); // nivelado por recorte
 ```
 
 As buscas por identificador devolvem `Optional`; as listagens, `List` imutável e nunca nula. O IBGE
