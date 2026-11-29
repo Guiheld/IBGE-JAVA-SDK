@@ -21,9 +21,10 @@ import solutions.held.ibge.model.localidades.Uf;
  *     &gt; Mesorregião &gt; Microrregião &gt; Município &gt; Distrito): municípios aceitam de região a
  *     microrregião; distritos aceitam também município; subdistritos aceitam também distrito. Na
  *     divisão regional de 2017 (Região &gt; UF &gt; Região intermediária &gt; Região imediata): regiões
- *     intermediárias aceitam região e UF; regiões imediatas aceitam também região intermediária. Um
- *     recorte sem dados devolve lista vazia, sem erro; um recorte-pai inválido para o filho é recusado
- *     pelo IBGE com {@code HTTP 404}, traduzido para a exceção de cliente correspondente.
+ *     intermediárias aceitam região e UF; regiões imediatas aceitam também região intermediária. As
+ *     unidades regionais metropolitanas aceitam o recorte por UF. Um recorte sem dados devolve lista
+ *     vazia, sem erro; um recorte-pai inválido para o filho é recusado pelo IBGE com {@code HTTP 404},
+ *     traduzido para a exceção de cliente correspondente.
  * </p>
  *
  * @author Guilherme A. Held

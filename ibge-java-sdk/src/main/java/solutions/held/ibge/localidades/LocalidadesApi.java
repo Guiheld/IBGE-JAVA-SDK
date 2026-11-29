@@ -5,15 +5,18 @@ import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
 import solutions.held.ibge.internal.HttpTransport;
+import solutions.held.ibge.model.localidades.AglomeracaoUrbana;
 import solutions.held.ibge.model.localidades.Distrito;
 import solutions.held.ibge.model.localidades.Estado;
 import solutions.held.ibge.model.localidades.GrandeRegiao;
 import solutions.held.ibge.model.localidades.Mesorregiao;
 import solutions.held.ibge.model.localidades.Microrregiao;
 import solutions.held.ibge.model.localidades.Municipio;
+import solutions.held.ibge.model.localidades.PaisLocalidade;
 import solutions.held.ibge.model.localidades.Regiao;
 import solutions.held.ibge.model.localidades.RegiaoImediata;
 import solutions.held.ibge.model.localidades.RegiaoIntermediaria;
+import solutions.held.ibge.model.localidades.RegiaoMetropolitana;
 import solutions.held.ibge.model.localidades.Subdistrito;
 import solutions.held.ibge.model.localidades.Uf;
 
@@ -22,11 +25,13 @@ import solutions.held.ibge.model.localidades.Uf;
  *
  * <p>
  *     Cobre a divisão político-administrativa e geográfica do Brasil: regiões, estados (UFs),
- *     mesorregiões, microrregiões, municípios, distritos e subdistritos, além da divisão regional de
- *     2017 (regiões intermediárias e regiões imediatas). Cada recurso oferece a listagem completa
- *     ({@code listar...}) e a busca por identificador ({@code buscar...}); municípios, distritos,
- *     subdistritos, regiões intermediárias e regiões imediatas também podem ser listados por recorte
- *     territorial ({@code listar...(Escopo)}). As buscas por identificador são tolerantes a uma peculiaridade da
+ *     mesorregiões, microrregiões, municípios, distritos e subdistritos, a divisão regional de 2017
+ *     (regiões intermediárias e regiões imediatas), as unidades regionais metropolitanas (regiões
+ *     metropolitanas e aglomerações urbanas) e os países (classificação geográfica mundial). Cada
+ *     recurso oferece a listagem completa ({@code listar...}) e a busca por identificador
+ *     ({@code buscar...}); municípios, distritos, subdistritos, regiões intermediárias, regiões
+ *     imediatas e regiões metropolitanas também podem ser listados por recorte territorial
+ *     ({@code listar...(Escopo)}). As buscas por identificador são tolerantes a uma peculiaridade da
  *     API: o IBGE devolve {@code HTTP 200} com um array vazio (não {@code 404}) quando o identificador
  *     não existe, o que esta sub-API traduz para um {@link Optional} vazio.
  * </p>
@@ -360,5 +365,111 @@ public final class LocalidadesApi {
      */
     public Optional<RegiaoImediata> buscarRegiaoImediata(int id) {
         return this.transporte.obterUnico(this.urlBase + CAMINHO + "/regioes-imediatas/" + id, RegiaoImediata.class);
+    }
+
+    /**
+     * Lista todas as unidades regionais metropolitanas do Brasil (regiões metropolitanas, RIDEs,
+     * colares e entornos metropolitanos e afins — todas sob a mesma forma).
+     *
+     * @return a lista imutável de unidades regionais metropolitanas
+     * @since 29/11/2026
+     */
+    public List<RegiaoMetropolitana> listarRegioesMetropolitanas() {
+        return this.transporte.obterLista(
+                this.urlBase + CAMINHO + "/regioes-metropolitanas", RegiaoMetropolitana.class);
+    }
+
+    /**
+     * Lista as unidades regionais metropolitanas de um recorte territorial (tipicamente uma UF).
+     *
+     * @param escopo recorte-pai (tipicamente uma UF)
+     * @return a lista imutável do recorte, vazia quando não há dados
+     * @throws NullPointerException quando {@code escopo} é nulo
+     * @since 29/11/2026
+     */
+    public List<RegiaoMetropolitana> listarRegioesMetropolitanas(Escopo escopo) {
+        Objects.requireNonNull(escopo, "escopo não pode ser nulo.");
+        return this.transporte.obterLista(
+                this.urlBase + CAMINHO + escopo.caminho() + "/regioes-metropolitanas", RegiaoMetropolitana.class);
+    }
+
+    /**
+     * Busca uma unidade regional metropolitana pelo identificador do IBGE.
+     *
+     * @param id código da unidade regional (cadeia de dígitos com zeros à esquerda, por exemplo
+     *     {@code "00101"})
+     * @return a unidade regional, ou vazio quando não encontrada ou quando o identificador é em branco
+     * @throws NullPointerException quando {@code id} é nulo
+     * @since 29/11/2026
+     */
+    public Optional<RegiaoMetropolitana> buscarRegiaoMetropolitana(String id) {
+        Objects.requireNonNull(id, "id não pode ser nulo.");
+        String normalizado = id.strip();
+        if (normalizado.isEmpty()) {
+            return Optional.empty();
+        }
+        return this.transporte.obterUnico(
+                this.urlBase + CAMINHO + "/regioes-metropolitanas/" + normalizado, RegiaoMetropolitana.class);
+    }
+
+    /**
+     * Lista todas as aglomerações urbanas do Brasil.
+     *
+     * @return a lista imutável de aglomerações urbanas
+     * @since 29/11/2026
+     */
+    public List<AglomeracaoUrbana> listarAglomeracoesUrbanas() {
+        return this.transporte.obterLista(this.urlBase + CAMINHO + "/aglomeracoes-urbanas", AglomeracaoUrbana.class);
+    }
+
+    /**
+     * Busca uma aglomeração urbana pelo identificador do IBGE.
+     *
+     * @param id código da aglomeração (cadeia de dígitos com zeros à esquerda, por exemplo
+     *     {@code "00301"})
+     * @return a aglomeração, ou vazio quando não encontrada ou quando o identificador é em branco
+     * @throws NullPointerException quando {@code id} é nulo
+     * @since 29/11/2026
+     */
+    public Optional<AglomeracaoUrbana> buscarAglomeracaoUrbana(String id) {
+        Objects.requireNonNull(id, "id não pode ser nulo.");
+        String normalizado = id.strip();
+        if (normalizado.isEmpty()) {
+            return Optional.empty();
+        }
+        return this.transporte.obterUnico(
+                this.urlBase + CAMINHO + "/aglomeracoes-urbanas/" + normalizado, AglomeracaoUrbana.class);
+    }
+
+    /**
+     * Lista todos os países da classificação geográfica do IBGE.
+     *
+     * @return a lista imutável de países
+     * @since 29/11/2026
+     */
+    public List<PaisLocalidade> listarPaises() {
+        return this.transporte.obterLista(this.urlBase + CAMINHO + "/paises", PaisLocalidade.class);
+    }
+
+    /**
+     * Busca um país pelo código numérico M49 da ONU.
+     *
+     * <p>A API aceita como segmento de caminho apenas o {@code M49} numérico — os códigos ISO vêm no
+     * identificador, mas não funcionam na busca. Para localizar por sigla ISO, filtre
+     * {@link #listarPaises()} pelo {@code id()}.</p>
+     *
+     * <p>Um {@code m49} não positivo devolve vazio sem bater na API: diferentemente dos demais
+     * recursos, o endpoint {@code /paises/{id}} responde à busca por um código negativo com a lista
+     * completa (não com {@code []}), o que confundiria a tradução de "não encontrado".</p>
+     *
+     * @param m49 código M49 do país (por exemplo, {@code 76} para o Brasil)
+     * @return o país, ou vazio quando não encontrado ou quando {@code m49} não é positivo
+     * @since 29/11/2026
+     */
+    public Optional<PaisLocalidade> buscarPais(int m49) {
+        if (m49 <= 0) {
+            return Optional.empty();
+        }
+        return this.transporte.obterUnico(this.urlBase + CAMINHO + "/paises/" + m49, PaisLocalidade.class);
     }
 }

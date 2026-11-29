@@ -42,3 +42,10 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
   buscar por id e listar por recorte territorial. Os modelos `RegiaoIntermediaria` e `RegiaoImediata`,
   antes apenas aninhados no `Municipio`, passam a ser recursos de topo; o `Escopo` ganha a fábrica
   `regiaoIntermediaria(int)` (pai válido para as imediatas, ao lado de região e UF).
+- Localidades: **regiões metropolitanas, aglomerações urbanas e países** — fecham a sub-API. As
+  unidades regionais metropolitanas (o recurso agrupa também RIDEs, colares e entornos metropolitanos)
+  trazem UF, sub-regiões e municípios e são listáveis por recorte de UF; as aglomerações urbanas, por
+  listagem e busca; e os países, com o identificador composto M49 + ISO (`IdentificadorPais`) e a
+  classificação mundial região/sub-região/região intermediária. Modelos novos: `RegiaoMetropolitana`,
+  `SubRegiaoMetropolitana`, `AglomeracaoUrbana`, `MunicipioResumo`, `PaisLocalidade`,
+  `IdentificadorPais`, `RegiaoPais`, `SubRegiaoPais`, `RegiaoIntermediariaPais`.

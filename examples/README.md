@@ -8,7 +8,7 @@ Cada arquivo é um programa de **arquivo único** do Java (roda com `java Arquiv
 
 | Arquivo | Sub-API | O que mostra |
 |---|---|---|
-| [`ExemploLocalidades.java`](ExemploLocalidades.java) | Localidades | Listar e buscar regiões, estados, mesorregiões, microrregiões, municípios, distritos e subdistritos; recorte territorial com `Escopo`; identificadores tipados `Uf`/`GrandeRegiao` (`fromCodigo`/`fromSigla`); agrupar UFs por região; tratamento de "não encontrado" como `Optional` vazio. |
+| [`ExemploLocalidades.java`](ExemploLocalidades.java) | Localidades | Listar e buscar regiões, estados, mesorregiões, microrregiões, municípios, distritos e subdistritos, regiões intermediárias e imediatas, regiões metropolitanas, aglomerações urbanas e países; recorte territorial com `Escopo`; identificadores tipados `Uf`/`GrandeRegiao` (`fromCodigo`/`fromSigla`); agrupar UFs por região; tratamento de "não encontrado" como `Optional` vazio. |
 
 As receitas de **Agregados/SIDRA** e **Nomes** chegam junto com essas sub-APIs, em ciclos seguintes.
 

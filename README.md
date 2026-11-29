@@ -55,6 +55,12 @@ ibge.localidades().listarDistritos(Escopo.municipio(3550308L));
 ibge.localidades().buscarRegiaoIntermediaria(3301);                        // Optional<RegiaoIntermediaria>
 ibge.localidades().listarRegioesIntermediarias(Escopo.uf(Uf.RJ));          // intermediárias do RJ
 ibge.localidades().listarRegioesImediatas(Escopo.regiaoIntermediaria(3301)); // imediatas de uma intermediária
+
+// Regiões metropolitanas, aglomerações urbanas e países
+ibge.localidades().buscarRegiaoMetropolitana("00101");            // Optional<RegiaoMetropolitana> (id String, com zeros à esquerda)
+ibge.localidades().listarRegioesMetropolitanas(Escopo.uf(Uf.SP)); // RMs de São Paulo
+ibge.localidades().listarAglomeracoesUrbanas();
+ibge.localidades().buscarPais(76);                                // Optional<PaisLocalidade> (Brasil, pelo código M49)
 ```
 
 As buscas por identificador devolvem `Optional`; as listagens, `List` imutável e nunca nula. O IBGE

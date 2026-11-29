@@ -8,13 +8,15 @@ import solutions.held.ibge.model.localidades.Microrregiao;
 import solutions.held.ibge.model.localidades.Municipio;
 import solutions.held.ibge.model.localidades.RegiaoImediata;
 import solutions.held.ibge.model.localidades.RegiaoIntermediaria;
+import solutions.held.ibge.model.localidades.RegiaoMetropolitana;
 import solutions.held.ibge.model.localidades.Uf;
 
 /**
  * Exemplo de uso da sub-API de Localidades (divisão territorial do Brasil): regiões, estados,
- * mesorregiões, microrregiões, municípios, distritos e subdistritos, mais as regiões intermediárias e
- * imediatas (divisão de 2017) — incluindo o recorte territorial por {@link Escopo} —, e os
- * identificadores tipados {@link Uf} e {@link GrandeRegiao}.
+ * mesorregiões, microrregiões, municípios, distritos e subdistritos, as regiões intermediárias e
+ * imediatas (divisão de 2017), e ainda as regiões metropolitanas, aglomerações urbanas e países —
+ * incluindo o recorte territorial por {@link Escopo} — e os identificadores tipados {@link Uf} e
+ * {@link GrandeRegiao}.
  *
  * @author Guilherme A. Held
  * @since 29/11/2026
@@ -126,6 +128,26 @@ public final class ExemploLocalidades {
         imediatas.stream()
                 .findFirst()
                 .ifPresent(im -> System.out.printf("  ex.: imediata %d = %s%n", im.id(), im.nome()));
+
+        System.out.println();
+        System.out.println("== Regiões metropolitanas, aglomerações urbanas e países ==");
+        List<RegiaoMetropolitana> rmsSP = ibge.localidades().listarRegioesMetropolitanas(Escopo.uf(Uf.SP));
+        System.out.println("Unidades regionais metropolitanas de SP: " + rmsSP.size());
+        ibge.localidades()
+                .buscarRegiaoMetropolitana("00101")
+                .ifPresent(rm -> System.out.printf(
+                        "  RM \"00101\" = %s (%s, %d municípios)%n",
+                        rm.nome(), rm.uf().sigla(), rm.municipios().size()));
+        System.out.println(
+                "Aglomerações urbanas no Brasil: " + ibge.localidades().listarAglomeracoesUrbanas().size());
+        ibge.localidades()
+                .buscarPais(76)
+                .ifPresent(pais -> System.out.printf(
+                        "  país M49 76 = %s (ISO %s / %s), em %s%n",
+                        pais.nome(),
+                        pais.id().isoAlpha2(),
+                        pais.id().isoAlpha3(),
+                        pais.subRegiao().regiao().nome()));
 
         System.out.println();
         System.out.println("== Não encontrado vira Optional vazio (não lança erro) ==");
