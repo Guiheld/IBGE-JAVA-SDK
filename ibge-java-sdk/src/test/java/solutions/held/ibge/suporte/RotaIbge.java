@@ -34,5 +34,32 @@ public enum RotaIbge {
     MICRORREGIOES_LISTAR,
 
     /** {@code GET /localidades/microrregioes/{id}} — busca uma microrregião. */
-    MICRORREGIOES_BUSCAR
+    MICRORREGIOES_BUSCAR,
+
+    /** {@code GET /localidades/municipios} — lista os municípios. */
+    MUNICIPIOS_LISTAR,
+
+    /** {@code GET /localidades/municipios/{id}} — busca um município. */
+    MUNICIPIOS_BUSCAR,
+
+    /** {@code GET /localidades/{escopo}/municipios} — lista municípios de um recorte territorial. */
+    MUNICIPIOS_POR_ESCOPO,
+
+    /** {@code GET /localidades/distritos} — lista os distritos. */
+    DISTRITOS_LISTAR,
+
+    /** {@code GET /localidades/distritos/{id}} — busca um distrito. */
+    DISTRITOS_BUSCAR,
+
+    /** {@code GET /localidades/{escopo}/distritos} — lista distritos de um recorte territorial. */
+    DISTRITOS_POR_ESCOPO,
+
+    /** {@code GET /localidades/subdistritos} — lista os subdistritos. */
+    SUBDISTRITOS_LISTAR,
+
+    /** {@code GET /localidades/subdistritos/{id}} — busca um subdistrito. */
+    SUBDISTRITOS_BUSCAR,
+
+    /** {@code GET /localidades/{escopo}/subdistritos} — lista subdistritos de um recorte territorial. */
+    SUBDISTRITOS_POR_ESCOPO
 }
