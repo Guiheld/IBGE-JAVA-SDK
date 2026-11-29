@@ -12,6 +12,8 @@ import solutions.held.ibge.model.localidades.Mesorregiao;
 import solutions.held.ibge.model.localidades.Microrregiao;
 import solutions.held.ibge.model.localidades.Municipio;
 import solutions.held.ibge.model.localidades.Regiao;
+import solutions.held.ibge.model.localidades.RegiaoImediata;
+import solutions.held.ibge.model.localidades.RegiaoIntermediaria;
 import solutions.held.ibge.model.localidades.Subdistrito;
 import solutions.held.ibge.model.localidades.Uf;
 
@@ -20,10 +22,11 @@ import solutions.held.ibge.model.localidades.Uf;
  *
  * <p>
  *     Cobre a divisão político-administrativa e geográfica do Brasil: regiões, estados (UFs),
- *     mesorregiões, microrregiões, municípios, distritos e subdistritos. Cada recurso oferece a
- *     listagem completa ({@code listar...}) e a busca por identificador ({@code buscar...}); municípios,
- *     distritos e subdistritos também podem ser listados por recorte territorial
- *     ({@code listar...(Escopo)}). As buscas por identificador são tolerantes a uma peculiaridade da
+ *     mesorregiões, microrregiões, municípios, distritos e subdistritos, além da divisão regional de
+ *     2017 (regiões intermediárias e regiões imediatas). Cada recurso oferece a listagem completa
+ *     ({@code listar...}) e a busca por identificador ({@code buscar...}); municípios, distritos,
+ *     subdistritos, regiões intermediárias e regiões imediatas também podem ser listados por recorte
+ *     territorial ({@code listar...(Escopo)}). As buscas por identificador são tolerantes a uma peculiaridade da
  *     API: o IBGE devolve {@code HTTP 200} com um array vazio (não {@code 404}) quando o identificador
  *     não existe, o que esta sub-API traduz para um {@link Optional} vazio.
  * </p>
@@ -285,5 +288,77 @@ public final class LocalidadesApi {
      */
     public Optional<Subdistrito> buscarSubdistrito(long id) {
         return this.transporte.obterUnico(this.urlBase + CAMINHO + "/subdistritos/" + id, Subdistrito.class);
+    }
+
+    /**
+     * Lista todas as regiões intermediárias do Brasil (divisão regional de 2017).
+     *
+     * @return a lista imutável de regiões intermediárias
+     * @since 29/11/2026
+     */
+    public List<RegiaoIntermediaria> listarRegioesIntermediarias() {
+        return this.transporte.obterLista(
+                this.urlBase + CAMINHO + "/regioes-intermediarias", RegiaoIntermediaria.class);
+    }
+
+    /**
+     * Lista as regiões intermediárias contidas em um recorte territorial.
+     *
+     * @param escopo recorte-pai (região ou UF)
+     * @return a lista imutável de regiões intermediárias do recorte, vazia quando não há dados
+     * @throws NullPointerException quando {@code escopo} é nulo
+     * @since 29/11/2026
+     */
+    public List<RegiaoIntermediaria> listarRegioesIntermediarias(Escopo escopo) {
+        Objects.requireNonNull(escopo, "escopo não pode ser nulo.");
+        return this.transporte.obterLista(
+                this.urlBase + CAMINHO + escopo.caminho() + "/regioes-intermediarias", RegiaoIntermediaria.class);
+    }
+
+    /**
+     * Busca uma região intermediária pelo código numérico do IBGE.
+     *
+     * @param id código da região intermediária (quatro dígitos, por exemplo {@code 3301})
+     * @return a região intermediária, ou vazio quando não encontrada
+     * @since 29/11/2026
+     */
+    public Optional<RegiaoIntermediaria> buscarRegiaoIntermediaria(int id) {
+        return this.transporte.obterUnico(
+                this.urlBase + CAMINHO + "/regioes-intermediarias/" + id, RegiaoIntermediaria.class);
+    }
+
+    /**
+     * Lista todas as regiões imediatas do Brasil (divisão regional de 2017).
+     *
+     * @return a lista imutável de regiões imediatas
+     * @since 29/11/2026
+     */
+    public List<RegiaoImediata> listarRegioesImediatas() {
+        return this.transporte.obterLista(this.urlBase + CAMINHO + "/regioes-imediatas", RegiaoImediata.class);
+    }
+
+    /**
+     * Lista as regiões imediatas contidas em um recorte territorial.
+     *
+     * @param escopo recorte-pai (região, UF ou região intermediária)
+     * @return a lista imutável de regiões imediatas do recorte, vazia quando não há dados
+     * @throws NullPointerException quando {@code escopo} é nulo
+     * @since 29/11/2026
+     */
+    public List<RegiaoImediata> listarRegioesImediatas(Escopo escopo) {
+        Objects.requireNonNull(escopo, "escopo não pode ser nulo.");
+        return this.transporte.obterLista(
+                this.urlBase + CAMINHO + escopo.caminho() + "/regioes-imediatas", RegiaoImediata.class);
+    }
+
+    /**
+     * Busca uma região imediata pelo código numérico do IBGE.
+     *
+     * @param id código da região imediata (seis dígitos, por exemplo {@code 330001})
+     * @return a região imediata, ou vazio quando não encontrada
+     * @since 29/11/2026
+     */
+    public Optional<RegiaoImediata> buscarRegiaoImediata(int id) {
+        return this.transporte.obterUnico(this.urlBase + CAMINHO + "/regioes-imediatas/" + id, RegiaoImediata.class);
     }
 }

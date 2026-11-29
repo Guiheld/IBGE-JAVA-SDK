@@ -5,8 +5,9 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 /**
  * Região geográfica intermediária (divisão regional de 2017), conforme a API de Localidades do IBGE.
  *
- * <p>Aparece aninhada dentro de {@link RegiaoImediata} (e, por meio dela, de {@link Municipio}). A
- * chave JSON do estado é {@code UF} em maiúsculas, mapeada aqui para o componente {@code uf}.</p>
+ * <p>É devolvida diretamente pelos endpoints {@code /regioes-intermediarias} e também aparece aninhada
+ * dentro de {@link RegiaoImediata} (e, por meio dela, de {@link Municipio}). A chave JSON do estado é
+ * {@code UF} em maiúsculas, mapeada aqui para o componente {@code uf}.</p>
  *
  * @param id código numérico da região intermediária
  * @param nome nome da região intermediária

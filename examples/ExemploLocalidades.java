@@ -6,12 +6,15 @@ import solutions.held.ibge.model.localidades.GrandeRegiao;
 import solutions.held.ibge.model.localidades.Mesorregiao;
 import solutions.held.ibge.model.localidades.Microrregiao;
 import solutions.held.ibge.model.localidades.Municipio;
+import solutions.held.ibge.model.localidades.RegiaoImediata;
+import solutions.held.ibge.model.localidades.RegiaoIntermediaria;
 import solutions.held.ibge.model.localidades.Uf;
 
 /**
  * Exemplo de uso da sub-API de Localidades (divisão territorial do Brasil): regiões, estados,
- * mesorregiões, microrregiões, municípios, distritos e subdistritos — incluindo o recorte territorial
- * por {@link Escopo} —, mais os identificadores tipados {@link Uf} e {@link GrandeRegiao}.
+ * mesorregiões, microrregiões, municípios, distritos e subdistritos, mais as regiões intermediárias e
+ * imediatas (divisão de 2017) — incluindo o recorte territorial por {@link Escopo} —, e os
+ * identificadores tipados {@link Uf} e {@link GrandeRegiao}.
  *
  * @author Guilherme A. Held
  * @since 29/11/2026
@@ -109,6 +112,20 @@ public final class ExemploLocalidades {
         });
         List<Municipio> deRoraima = ibge.localidades().listarMunicipios(Escopo.uf(Uf.RR));
         System.out.println("Municípios de Roraima (recorte por UF): " + deRoraima.size());
+
+        System.out.println();
+        System.out.println("== Divisão regional de 2017: intermediárias e imediatas ==");
+        List<RegiaoIntermediaria> intermediariasRJ =
+                ibge.localidades().listarRegioesIntermediarias(Escopo.uf(Uf.RJ));
+        System.out.println("Regiões intermediárias do RJ: " + intermediariasRJ.size());
+        ibge.localidades()
+                .buscarRegiaoIntermediaria(3301)
+                .ifPresent(ri -> System.out.printf("  intermediária 3301 = %s (UF %s)%n", ri.nome(), ri.uf().sigla()));
+        List<RegiaoImediata> imediatas = ibge.localidades().listarRegioesImediatas(Escopo.regiaoIntermediaria(3301));
+        System.out.println("Regiões imediatas da intermediária 3301: " + imediatas.size());
+        imediatas.stream()
+                .findFirst()
+                .ifPresent(im -> System.out.printf("  ex.: imediata %d = %s%n", im.id(), im.nome()));
 
         System.out.println();
         System.out.println("== Não encontrado vira Optional vazio (não lança erro) ==");
