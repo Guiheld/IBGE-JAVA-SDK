@@ -1,0 +1,99 @@
+import java.util.List;
+import solutions.held.ibge.IbgeClient;
+import solutions.held.ibge.model.localidades.Estado;
+import solutions.held.ibge.model.localidades.GrandeRegiao;
+import solutions.held.ibge.model.localidades.Mesorregiao;
+import solutions.held.ibge.model.localidades.Microrregiao;
+import solutions.held.ibge.model.localidades.Uf;
+
+/**
+ * Exemplo de uso da sub-API de Localidades (divisão territorial do Brasil): regiões, estados,
+ * mesorregiões e microrregiões, mais os identificadores tipados {@link Uf} e {@link GrandeRegiao}.
+ *
+ * @author Guilherme A. Held
+ * @since 29/11/2026
+ */
+public final class ExemploLocalidades {
+
+    private ExemploLocalidades() {}
+
+    /**
+     * Executa o exemplo.
+     *
+     * @param args não utilizados
+     * @since 29/11/2026
+     */
+    public static void main(String[] args) {
+        IbgeClient ibge = IbgeClient.criar();
+
+        System.out.println("== As 5 grandes regiões ==");
+        ibge.localidades()
+                .listarRegioes()
+                .forEach(regiao -> System.out.printf("%d  %-2s  %s%n", regiao.id(), regiao.sigla(), regiao.nome()));
+
+        System.out.println();
+        System.out.println("== Buscar uma região (por id e por identificador tipado) ==");
+        ibge.localidades().buscarRegiao(3).ifPresent(regiao -> System.out.println("id 3        = " + regiao.nome()));
+        ibge.localidades()
+                .buscarRegiao(GrandeRegiao.SUL)
+                .ifPresent(regiao -> System.out.println("GrandeRegiao.SUL = " + regiao.nome()));
+
+        System.out.println();
+        System.out.println("== As 27 UFs, agrupadas por região ==");
+        List<Estado> estados = ibge.localidades().listarEstados();
+        System.out.println("Total de estados: " + estados.size());
+        for (GrandeRegiao regiao : GrandeRegiao.values()) {
+            String siglas = estados.stream()
+                    .filter(estado -> estado.regiao().sigla().equals(regiao.sigla()))
+                    .map(Estado::sigla)
+                    .reduce((a, b) -> a + ", " + b)
+                    .orElse("—");
+            System.out.printf("%-13s: %s%n", regiao.nome(), siglas);
+        }
+
+        System.out.println();
+        System.out.println("== Buscar um estado (por Uf tipado e por sigla) ==");
+        ibge.localidades()
+                .buscarEstado(Uf.SP)
+                .ifPresent(estado -> System.out.printf(
+                        "Uf.SP        = %s (código %d, região %s)%n",
+                        estado.nome(), estado.id(), estado.regiao().sigla()));
+        ibge.localidades()
+                .buscarEstadoPorSigla("rj")
+                .ifPresent(estado -> System.out.println("sigla \"rj\"    = " + estado.nome()));
+
+        System.out.println();
+        System.out.println("== Identificadores tipados (resolvidos localmente, sem bater na API) ==");
+        System.out.println("Uf.SP.codigo()     = " + Uf.SP.codigo());
+        Uf.fromCodigo(41).ifPresent(uf -> System.out.println("Uf.fromCodigo(41)  = " + uf + " (" + uf.nome() + ")"));
+        Uf.fromSigla("ba")
+                .ifPresent(uf -> System.out.println("Uf.fromSigla(\"ba\") = " + uf.nome() + ", região " + uf.regiao()
+                        .nome()));
+
+        System.out.println();
+        System.out.println("== Mesorregiões e microrregiões (com o aninhamento) ==");
+        List<Mesorregiao> mesorregioes = ibge.localidades().listarMesorregioes();
+        Mesorregiao mesorregiao = mesorregioes.get(0);
+        System.out.printf(
+                "Total de mesorregiões: %d. Ex.: %s (%s / %s)%n",
+                mesorregioes.size(),
+                mesorregiao.nome(),
+                mesorregiao.uf().sigla(),
+                mesorregiao.uf().regiao().sigla());
+        List<Microrregiao> microrregioes = ibge.localidades().listarMicrorregioes();
+        Microrregiao microrregiao = microrregioes.get(0);
+        System.out.printf(
+                "Total de microrregiões: %d. Ex.: %s (meso %s / %s / %s)%n",
+                microrregioes.size(),
+                microrregiao.nome(),
+                microrregiao.mesorregiao().nome(),
+                microrregiao.mesorregiao().uf().sigla(),
+                microrregiao.mesorregiao().uf().regiao().sigla());
+
+        System.out.println();
+        System.out.println("== Não encontrado vira Optional vazio (não lança erro) ==");
+        System.out.println("buscarEstado(99) presente?          " + ibge.localidades().buscarEstado(99).isPresent());
+        System.out.println("buscarEstadoPorSigla(\"ZZ\") presente? "
+                + ibge.localidades().buscarEstadoPorSigla("ZZ").isPresent());
+    }
+}

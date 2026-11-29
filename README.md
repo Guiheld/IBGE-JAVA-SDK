@@ -28,6 +28,29 @@ limitação de vazão). Dependência única em tempo de execução: Jackson.
 
 - Java 17 ou superior.
 
+## Uso
+
+```java
+import solutions.held.ibge.IbgeClient;
+import solutions.held.ibge.model.localidades.Uf;
+
+IbgeClient ibge = IbgeClient.criar();
+
+// Regiões e estados
+ibge.localidades().listarRegioes();              // as 5 grandes regiões
+ibge.localidades().buscarEstado(Uf.SP);          // Optional<Estado> (São Paulo)
+ibge.localidades().buscarEstadoPorSigla("sp");   // idem, pela sigla
+
+// Mesorregiões e microrregiões (com a UF e a região aninhadas)
+ibge.localidades().listarMesorregioes();
+ibge.localidades().buscarMicrorregiao(33018);    // Optional<Microrregiao>
+```
+
+As buscas por identificador devolvem `Optional`; as listagens, `List` imutável e nunca nula. O IBGE
+responde `HTTP 200` com `[]` (não `404`) para identificadores inexistentes — a SDK traduz isso para um
+`Optional` vazio. Para personalizar tempos limite, vazão ou o `HttpClient`, use
+`IbgeClient.comConfig(IbgeClientConfig.builder()...build())`.
+
 ## Documentação
 
 Guias por domínio, paginação e tratamento de erros ficam na

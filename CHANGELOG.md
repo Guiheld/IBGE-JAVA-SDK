@@ -27,3 +27,10 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 - Hierarquia de exceções tipadas sob `IbgeException` (`IbgeApiException` → `IbgeClientException` /
   `IbgeServerException`, `IbgeRateLimitException`, `IbgeSerializationException`) com o corpo de erro do
   IBGE interpretado em `ErroIbge`.
+- Fachada (Facade) `IbgeClient` (`criar()` / `comConfig(...)`), que compartilha um único transporte entre as
+  sub-APIs.
+- Sub-API de **Localidades** (`ibge.localidades()`): listagem e busca de regiões, estados,
+  mesorregiões e microrregiões, com os modelos aninhados (`Regiao`, `Estado`, `Mesorregiao`,
+  `Microrregiao`) e os identificadores tipados `Uf` (27) e `GrandeRegiao` (5). As buscas por
+  identificador normalizam a peculiaridade do IBGE de devolver `200 []` (em vez de `404`) para
+  inexistentes, traduzindo-a para `Optional` vazio.
