@@ -79,5 +79,26 @@ public enum RotaIbge {
     REGIOES_IMEDIATAS_BUSCAR,
 
     /** {@code GET /localidades/{escopo}/regioes-imediatas} — lista imediatas de um recorte territorial. */
-    REGIOES_IMEDIATAS_POR_ESCOPO
+    REGIOES_IMEDIATAS_POR_ESCOPO,
+
+    /** {@code GET /localidades/regioes-metropolitanas} — lista as unidades regionais metropolitanas. */
+    REGIOES_METROPOLITANAS_LISTAR,
+
+    /** {@code GET /localidades/regioes-metropolitanas/{id}} — busca uma unidade regional metropolitana. */
+    REGIOES_METROPOLITANAS_BUSCAR,
+
+    /** {@code GET /localidades/{escopo}/regioes-metropolitanas} — lista metropolitanas de um recorte. */
+    REGIOES_METROPOLITANAS_POR_ESCOPO,
+
+    /** {@code GET /localidades/aglomeracoes-urbanas} — lista as aglomerações urbanas. */
+    AGLOMERACOES_URBANAS_LISTAR,
+
+    /** {@code GET /localidades/aglomeracoes-urbanas/{id}} — busca uma aglomeração urbana. */
+    AGLOMERACOES_URBANAS_BUSCAR,
+
+    /** {@code GET /localidades/paises} — lista os países. */
+    PAISES_LISTAR,
+
+    /** {@code GET /localidades/paises/{M49}} — busca um país pelo código M49. */
+    PAISES_BUSCAR
 }
