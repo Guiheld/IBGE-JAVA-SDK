@@ -8,19 +8,22 @@ import solutions.held.ibge.model.localidades.Uf;
  * Recorte territorial (um recurso-pai) usado para listar coleções-filho de Localidades.
  *
  * <p>
- *     O IBGE expõe coleções aninhadas por caminho — por exemplo {@code /estados/35/municipios} ou
- *     {@code /municipios/3550308/distritos}. Este tipo representa o pai de forma tipada, construído
- *     pelas fábricas estáticas ({@link #uf(Uf)}, {@link #mesorregiao(int)}, {@link #municipio(long)}
- *     …), e é passado a {@link LocalidadesApi#listarMunicipios(Escopo)},
- *     {@link LocalidadesApi#listarDistritos(Escopo)} e
- *     {@link LocalidadesApi#listarSubdistritos(Escopo)}.
+ *     O IBGE expõe coleções aninhadas por caminho — por exemplo {@code /estados/35/municipios},
+ *     {@code /municipios/3550308/distritos} ou {@code /regioes-intermediarias/3301/regioes-imediatas}.
+ *     Este tipo representa o pai de forma tipada, construído pelas fábricas estáticas
+ *     ({@link #uf(Uf)}, {@link #mesorregiao(int)}, {@link #municipio(long)},
+ *     {@link #regiaoIntermediaria(int)} …), e é passado aos métodos {@code listar...(Escopo)} da
+ *     {@link LocalidadesApi}.
  * </p>
  *
  * <p>
- *     Nem tod0 pai vale para tod0 filho (a hierarquia é Região &gt; UF &gt; Mesorregião &gt;
- *     Microrregião &gt; Município &gt; Distrito): municípios aceitam de região a microrregião;
- *     distritos aceitam também município; subdistritos aceitam também distrito. Um recorte sem dados
- *     devolve lista vazia, sem erro.
+ *     Nem todo pai vale para todo filho. Na divisão político-administrativa clássica (Região &gt; UF
+ *     &gt; Mesorregião &gt; Microrregião &gt; Município &gt; Distrito): municípios aceitam de região a
+ *     microrregião; distritos aceitam também município; subdistritos aceitam também distrito. Na
+ *     divisão regional de 2017 (Região &gt; UF &gt; Região intermediária &gt; Região imediata): regiões
+ *     intermediárias aceitam região e UF; regiões imediatas aceitam também região intermediária. Um
+ *     recorte sem dados devolve lista vazia, sem erro; um recorte-pai inválido para o filho é recusado
+ *     pelo IBGE com {@code HTTP 404}, traduzido para a exceção de cliente correspondente.
  * </p>
  *
  * @author Guilherme A. Held
@@ -87,7 +90,7 @@ public final class Escopo {
     }
 
     /**
-     * Recorta por mesorregião.
+     * Recorta por mesorregião (válido para municípios, distritos e subdistritos).
      *
      * @param id código da mesorregião
      * @return o recorte correspondente
@@ -98,7 +101,7 @@ public final class Escopo {
     }
 
     /**
-     * Recorta por microrregião.
+     * Recorta por microrregião (válido para municípios, distritos e subdistritos).
      *
      * @param id código da microrregião
      * @return o recorte correspondente
@@ -128,5 +131,16 @@ public final class Escopo {
      */
     public static Escopo distrito(long id) {
         return new Escopo("/distritos/" + id);
+    }
+
+    /**
+     * Recorta por região intermediária (válido para regiões imediatas).
+     *
+     * @param id código da região intermediária (quatro dígitos, por exemplo {@code 3301})
+     * @return o recorte correspondente
+     * @since 29/11/2026
+     */
+    public static Escopo regiaoIntermediaria(int id) {
+        return new Escopo("/regioes-intermediarias/" + id);
     }
 }

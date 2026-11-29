@@ -61,5 +61,23 @@ public enum RotaIbge {
     SUBDISTRITOS_BUSCAR,
 
     /** {@code GET /localidades/{escopo}/subdistritos} — lista subdistritos de um recorte territorial. */
-    SUBDISTRITOS_POR_ESCOPO
+    SUBDISTRITOS_POR_ESCOPO,
+
+    /** {@code GET /localidades/regioes-intermediarias} — lista as regiões intermediárias. */
+    REGIOES_INTERMEDIARIAS_LISTAR,
+
+    /** {@code GET /localidades/regioes-intermediarias/{id}} — busca uma região intermediária. */
+    REGIOES_INTERMEDIARIAS_BUSCAR,
+
+    /** {@code GET /localidades/{escopo}/regioes-intermediarias} — lista intermediárias de um recorte. */
+    REGIOES_INTERMEDIARIAS_POR_ESCOPO,
+
+    /** {@code GET /localidades/regioes-imediatas} — lista as regiões imediatas. */
+    REGIOES_IMEDIATAS_LISTAR,
+
+    /** {@code GET /localidades/regioes-imediatas/{id}} — busca uma região imediata. */
+    REGIOES_IMEDIATAS_BUSCAR,
+
+    /** {@code GET /localidades/{escopo}/regioes-imediatas} — lista imediatas de um recorte territorial. */
+    REGIOES_IMEDIATAS_POR_ESCOPO
 }

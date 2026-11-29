@@ -38,3 +38,7 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
   territorial via o tipo tipado `Escopo` (`Escopo.uf(Uf.SP)`, `Escopo.municipio(id)`, …). Os modelos
   `Municipio`, `Distrito` e `Subdistrito` ecoam o aninhamento completo, incluindo as duas hierarquias
   regionais do município (microrregião clássica e região imediata/intermediária de 2017).
+- Localidades: **regiões intermediárias e regiões imediatas** (divisão regional de 2017) — listar,
+  buscar por id e listar por recorte territorial. Os modelos `RegiaoIntermediaria` e `RegiaoImediata`,
+  antes apenas aninhados no `Municipio`, passam a ser recursos de topo; o `Escopo` ganha a fábrica
+  `regiaoIntermediaria(int)` (pai válido para as imediatas, ao lado de região e UF).

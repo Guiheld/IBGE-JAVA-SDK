@@ -50,6 +50,11 @@ ibge.localidades().buscarMicrorregiao(33018);    // Optional<Microrregiao>
 ibge.localidades().buscarMunicipio(3550308L);         // Optional<Municipio> (São Paulo)
 ibge.localidades().listarMunicipios(Escopo.uf(Uf.RR)); // municípios de Roraima
 ibge.localidades().listarDistritos(Escopo.municipio(3550308L));
+
+// Divisão regional de 2017 — regiões intermediárias e imediatas
+ibge.localidades().buscarRegiaoIntermediaria(3301);                        // Optional<RegiaoIntermediaria>
+ibge.localidades().listarRegioesIntermediarias(Escopo.uf(Uf.RJ));          // intermediárias do RJ
+ibge.localidades().listarRegioesImediatas(Escopo.regiaoIntermediaria(3301)); // imediatas de uma intermediária
 ```
 
 As buscas por identificador devolvem `Optional`; as listagens, `List` imutável e nunca nula. O IBGE
