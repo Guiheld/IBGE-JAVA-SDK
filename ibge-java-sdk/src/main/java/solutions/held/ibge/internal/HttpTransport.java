@@ -157,15 +157,13 @@ public final class HttpTransport {
                                 + "). O IBGE também devolve 500 para consultas sem dados ou com parâmetros inválidos.",
                         status,
                         corpo,
-                        this.interpretarErro(corpo)
-                );
+                        this.interpretarErro(corpo));
             }
             throw new IbgeClientException(
                     "Requisição rejeitada pelo IBGE (HTTP " + status + ").",
                     status,
                     corpo,
-                    this.interpretarErro(corpo)
-            );
+                    this.interpretarErro(corpo));
         }
         throw ultimoErro != null
                 ? ultimoErro
