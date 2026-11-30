@@ -64,3 +64,14 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
   `SumarizacaoClassificacao`, `Categoria`, `PeriodoAgregado`, `LocalidadeAgregado`, `NivelAgregado`.
   Validação local do código do agregado (deve ser positivo), que evita o `HTTP 500` determinístico do
   IBGE para agregados inexistentes.
+- Sub-API de **Nomes/Censo** (`ibge.nomes()`, `/api/v2/censos/nomes`) — frequência e ranking de prenomes
+  no Brasil: a série histórica de frequência por década de um nome (`buscarFrequencia`) ou de vários de
+  uma vez (`listarFrequencias`), a mesma frequência agrupada por UF com a proporção por 100 mil habitantes
+  (`listarFrequenciasPorUf`) e o ranking dos 20 nomes mais frequentes (`listarRanking`) — todos com
+  recorte opcional de sexo e localidade via `ConsultaNomes` e, no ranking, de década via `Decada`. Modelos
+  novos em `model.nomes`: `FrequenciaNome`, `FrequenciaPeriodo`, `FrequenciaNomeLocalidade`, `RankingNome`
+  e os identificadores tipados `Sexo`, `Decada` e o intervalo `Periodo`. Trata os quirks da API: o nome é
+  normalizado (maiúsculas, sem acento); a ordem da resposta de vários nomes não acompanha a da consulta
+  (os resultados trazem o nome para o casamento); a década é restrita às válidas (evita o `HTTP 500`); e o
+  sexo nunca é deduzido do eco da resposta (por vezes nulo mesmo com o filtro aplicado). Um nome é validado
+  como só letras antes de ir ao caminho, barrando injeção.
