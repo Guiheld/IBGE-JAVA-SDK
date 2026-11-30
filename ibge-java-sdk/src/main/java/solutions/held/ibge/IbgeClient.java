@@ -1,5 +1,6 @@
 package solutions.held.ibge;
 
+import solutions.held.ibge.agregados.AgregadosApi;
 import solutions.held.ibge.internal.HttpTransport;
 import solutions.held.ibge.localidades.LocalidadesApi;
 
@@ -7,10 +8,11 @@ import solutions.held.ibge.localidades.LocalidadesApi;
  * Ponto de entrada da SDK de dados públicos do IBGE.
  *
  * <p>
- *     Reúne as sub-APIs do IBGE — neste ciclo, Localidades ({@link #localidades()}) — e será ampliada
- *     a cada etapa. É imutável e segura para uso concorrente, compartilhando internamente um único
- *     transporte HTTP (e, com ele, um único limitador de vazão por host). Crie com {@link #criar()}
- *     para usar a configuração padrão ou com {@link #comConfig(IbgeClientConfig)} para personalizá-la.
+ *     Reúne as sub-APIs do IBGE — neste ciclo, Localidades ({@link #localidades()}) e Agregados/SIDRA
+ *     ({@link #agregados()}) — e será ampliada a cada etapa. É imutável e segura para uso concorrente,
+ *     compartilhando internamente um único transporte HTTP (e, com ele, um único limitador de vazão por
+ *     host). Crie com {@link #criar()} para usar a configuração padrão ou com
+ *     {@link #comConfig(IbgeClientConfig)} para personalizá-la.
  * </p>
  *
  * <pre>{@code
@@ -26,11 +28,13 @@ public final class IbgeClient {
 
     private final IbgeClientConfig config;
     private final LocalidadesApi localidades;
+    private final AgregadosApi agregados;
 
     private IbgeClient(IbgeClientConfig config) {
         this.config = config;
         HttpTransport transporte = new HttpTransport(config);
         this.localidades = new LocalidadesApi(transporte, config.urlBase());
+        this.agregados = new AgregadosApi(transporte, config.urlBase());
     }
 
     /**
@@ -62,6 +66,16 @@ public final class IbgeClient {
      */
     public LocalidadesApi localidades() {
         return this.localidades;
+    }
+
+    /**
+     * Devolve a sub-API de Agregados (SIDRA): a estrutura dos agregados estatísticos.
+     *
+     * @return a sub-API de Agregados
+     * @since 29/11/2026
+     */
+    public AgregadosApi agregados() {
+        return this.agregados;
     }
 
     /**

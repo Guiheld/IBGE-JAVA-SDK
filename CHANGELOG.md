@@ -55,3 +55,12 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
   (`texto`, `inteiro` com guarda de estouro, `longo`) e recorte territorial opcional; a ordenação
   server-side (`OrdenacaoLocalidade`, `orderBy=id|nome`) é oferecida sobre essa projeção. Modelo novo:
   `LocalidadeNivelada`; enums novos: `RecursoNivelavel`, `OrdenacaoLocalidade`.
+- Sub-API de **Agregados/SIDRA** (`ibge.agregados()`, `/api/v3/agregados`) — camada estrutural dos
+  agregados estatísticos: catálogo de agregados agrupados por pesquisa (`listarAgregados`), metadados de
+  um agregado (`buscarMetadados` — periodicidade, níveis territoriais, variáveis e classificações com
+  categorias e exceções de sumarização), períodos de referência (`listarPeriodos`) e localidades por
+  nível territorial (`listarLocalidades`). Modelos novos em `model.agregados`: `PesquisaAgregados`,
+  `AgregadoResumo`, `MetadadosAgregado`, `Periodicidade`, `Variavel`, `Classificacao`,
+  `SumarizacaoClassificacao`, `Categoria`, `PeriodoAgregado`, `LocalidadeAgregado`, `NivelAgregado`.
+  Validação local do código do agregado (deve ser positivo), que evita o `HTTP 500` determinístico do
+  IBGE para agregados inexistentes.
