@@ -47,11 +47,31 @@ jobs:
             echo "::warning title=IBGE indisponível::Esta run não conseguiu testar ao vivo (IBGE fora do ar); os testes com a tag @ao-vivo foram pulados."
           fi
 
+      # MAVEN_ARGS (lido pelo Maven 3.9+) manda o resolvedor repetir downloads que falham por
+      # indisponibilidade transitória (HTTP 429/5xx do Maven Central em runners de CI). Como rede
+      # extra, o passo repete o verify UMA vez — e só quando a falha foi de transferência de
+      # dependência, nunca mascarando falha de teste, compilação ou formatação (essas falham na hora).
       - name: Build, testes e formatação (verify)
         shell: bash
+        env:
+          MAVEN_ARGS: "-Daether.connector.http.retryHandler.count=10 -Daether.connector.http.retryHandler.serviceUnavailable=429,500,502,503,504"
         run: |
-          if [ "${{ steps.ibge.outputs.up }}" = "true" ]; then
-            mvn -B -ntp verify
+          set -o pipefail
+          executar_verify() {
+            local extra=""
+            if [ "${{ steps.ibge.outputs.up }}" != "true" ]; then
+              extra="-DexcludedGroups=ao-vivo"
+            fi
+            mvn -B -ntp verify $extra 2>&1 | tee verify.log
+          }
+          if executar_verify; then
+            exit 0
+          fi
+          if grep -qiE "Could not transfer artifact|Failed to read artifact descriptor|status code: 429|Too Many Requests|Connection reset|Connection timed out" verify.log; then
+            echo "::warning title=Falha transitória de rede::Resolução de dependências falhou (provável 429 do Maven Central). Aguardando 45s e repetindo o verify uma vez."
+            sleep 45
+            executar_verify
           else
-            mvn -B -ntp verify -DexcludedGroups=ao-vivo
+            echo "Falha não-transitória (teste, compilação ou formatação): não repetindo."
+            exit 1
           fi
