@@ -68,9 +68,20 @@ ibge.localidades().listarNivelado(RecursoNivelavel.MUNICIPIOS, OrdenacaoLocalida
 ibge.localidades().listarNivelado(RecursoNivelavel.ESTADOS, Escopo.regiao(GrandeRegiao.SUL)); // nivelado por recorte
 ```
 
-As buscas por identificador devolvem `Optional`; as listagens, `List` imutável e nunca nula. O IBGE
-responde `HTTP 200` com `[]` (não `404`) para identificadores inexistentes — a SDK traduz isso para um
-`Optional` vazio. Para personalizar tempos limite, vazão ou o `HttpClient`, use
+Agregados (SIDRA) — a estrutura dos agregados estatísticos:
+
+```java
+ibge.agregados().listarAgregados();                   // catálogo de agregados, agrupados por pesquisa
+ibge.agregados().buscarMetadados(1419);               // Optional<MetadadosAgregado>: variáveis, classificações, níveis
+ibge.agregados().listarPeriodos(1419);                // períodos de referência (ex.: "201201")
+ibge.agregados().listarLocalidades(1419, "N3");       // localidades por nível (N1 Brasil, N3 UF, N6 município)
+```
+
+As buscas por identificador devolvem `Optional`; as listagens, `List` imutável e nunca nula. Em
+Localidades, o IBGE responde `HTTP 200` com `[]` (não `404`) para identificadores inexistentes — a SDK
+traduz isso para um `Optional` vazio. Já em Agregados, um agregado inexistente provoca um `HTTP 500`
+determinístico (propagado como `IbgeServerException`); por isso a SDK valida localmente que o código do
+agregado é positivo. Para personalizar tempos limite, vazão ou o `HttpClient`, use
 `IbgeClient.comConfig(IbgeClientConfig.builder()...build())`.
 
 ## Documentação

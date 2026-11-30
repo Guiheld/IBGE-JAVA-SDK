@@ -106,5 +106,17 @@ public enum RotaIbge {
     LOCALIDADES_VIEW_NIVELADO,
 
     /** {@code GET /localidades/{recurso}?orderBy=...} — ordenação server-side (por id ou nome). */
-    LOCALIDADES_ORDER_BY
+    LOCALIDADES_ORDER_BY,
+
+    /** {@code GET /agregados} — lista o catálogo de agregados, agrupados por pesquisa. */
+    AGREGADOS_LISTAR,
+
+    /** {@code GET /agregados/{id}/metadados} — metadados de um agregado. */
+    AGREGADOS_METADADOS,
+
+    /** {@code GET /agregados/{id}/periodos} — períodos de referência de um agregado. */
+    AGREGADOS_PERIODOS,
+
+    /** {@code GET /agregados/{id}/localidades/{nivel}} — localidades de um agregado por nível. */
+    AGREGADOS_LOCALIDADES
 }
