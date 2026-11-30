@@ -118,5 +118,14 @@ public enum RotaIbge {
     AGREGADOS_PERIODOS,
 
     /** {@code GET /agregados/{id}/localidades/{nivel}} — localidades de um agregado por nível. */
-    AGREGADOS_LOCALIDADES
+    AGREGADOS_LOCALIDADES,
+
+    /** {@code GET /censos/nomes/{nome}} — frequência de um nome por década (série histórica). */
+    NOMES_FREQUENCIA,
+
+    /** {@code GET /censos/nomes/{nome}?groupBy=UF} — frequência de um nome agrupada por UF. */
+    NOMES_FREQUENCIA_POR_UF,
+
+    /** {@code GET /censos/nomes/ranking} — ranking dos nomes mais frequentes. */
+    NOMES_RANKING
 }

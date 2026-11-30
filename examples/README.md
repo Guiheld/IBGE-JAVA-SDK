@@ -10,8 +10,7 @@ Cada arquivo é um programa de **arquivo único** do Java (roda com `java Arquiv
 |---|---|---|
 | [`ExemploLocalidades.java`](ExemploLocalidades.java) | Localidades | Listar e buscar regiões, estados, mesorregiões, microrregiões, municípios, distritos e subdistritos, regiões intermediárias e imediatas, regiões metropolitanas, aglomerações urbanas e países; recorte territorial com `Escopo`; projeção nivelada (`view=nivelado`) com ordenação server-side e acessores tipados de `LocalidadeNivelada`; identificadores tipados `Uf`/`GrandeRegiao` (`fromCodigo`/`fromSigla`); agrupar UFs por região; tratamento de "não encontrado" como `Optional` vazio. |
 | [`ExemploAgregados.java`](ExemploAgregados.java) | Agregados (SIDRA) | Catálogo de agregados por pesquisa; metadados de um agregado (periodicidade, níveis territoriais, variáveis e classificações); períodos de referência; localidades por nível (`N1`/`N6`); validação local do código do agregado. |
-
-A receita de **Nomes** chega junto com essa sub-API, em um ciclo seguinte.
+| [`ExemploNomes.java`](ExemploNomes.java) | Nomes (Censo) | Série histórica de frequência de um nome por década; consulta de vários nomes de uma vez (casados por nome, pois a ordem da resposta não segue a consulta); frequência agrupada por UF (proporção por 100 mil hab.); ranking dos nomes mais frequentes; recortes tipados `ConsultaNomes` (sexo/localidade), `Decada` e `Sexo`. |
 
 ## Como rodar
 

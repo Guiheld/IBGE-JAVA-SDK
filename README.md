@@ -77,6 +77,16 @@ ibge.agregados().listarPeriodos(1419);                // períodos de referênci
 ibge.agregados().listarLocalidades(1419, "N3");       // localidades por nível (N1 Brasil, N3 UF, N6 município)
 ```
 
+Nomes (Censo) — frequência e ranking de prenomes:
+
+```java
+ibge.nomes().buscarFrequencia("maria");                 // Optional<FrequenciaNome>: série por década
+ibge.nomes().listarFrequencias(List.of("maria", "jose")); // vários de uma vez (case por nome: a ordem não segue a consulta)
+ibge.nomes().listarFrequenciasPorUf("maria");           // por UF, com proporção por 100 mil hab.
+ibge.nomes().listarRanking();                           // os 20 nomes mais frequentes
+ibge.nomes().listarRanking(Decada.DE_1990, ConsultaNomes.criar().naUf(Uf.RJ).comSexo(Sexo.FEMININO)); // ranking recortado
+```
+
 As buscas por identificador devolvem `Optional`; as listagens, `List` imutável e nunca nula. Em
 Localidades, o IBGE responde `HTTP 200` com `[]` (não `404`) para identificadores inexistentes — a SDK
 traduz isso para um `Optional` vazio. Já em Agregados, um agregado inexistente provoca um `HTTP 500`
