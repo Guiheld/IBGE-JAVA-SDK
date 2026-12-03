@@ -120,6 +120,12 @@ public enum RotaIbge {
     /** {@code GET /agregados/{id}/localidades/{nivel}} — localidades de um agregado por nível. */
     AGREGADOS_LOCALIDADES,
 
+    /** {@code GET /agregados/{id}/periodos/{p}/variaveis/{v}} — série de dados (observações). */
+    AGREGADOS_DADOS,
+
+    /** {@code GET /agregados/{id}/…?view=flat} — série de dados na visão tabular (flat). */
+    AGREGADOS_DADOS_FLAT,
+
     /** {@code GET /censos/nomes/{nome}} — frequência de um nome por década (série histórica). */
     NOMES_FREQUENCIA,
 

@@ -1,7 +1,9 @@
 import java.util.List;
 import solutions.held.ibge.IbgeClient;
+import solutions.held.ibge.agregados.ConsultaDados;
 import solutions.held.ibge.model.agregados.LocalidadeAgregado;
 import solutions.held.ibge.model.agregados.MetadadosAgregado;
+import solutions.held.ibge.model.agregados.Observacao;
 import solutions.held.ibge.model.agregados.PeriodoAgregado;
 import solutions.held.ibge.model.agregados.PesquisaAgregados;
 
@@ -74,6 +76,44 @@ public final class ExemploAgregados {
         municipios.stream()
                 .findFirst()
                 .ifPresent(l -> System.out.printf("    ex.: %s (%s)%n", l.nome(), l.id()));
+
+        System.out.println();
+        System.out.println("== Dados: IPCA (variável 63) no Brasil, 1º semestre de 2012 ==");
+        List<Observacao> serie = ibge.agregados()
+                .listarObservacoes(ConsultaDados.doAgregado(IPCA)
+                        .variavel(63)
+                        .intervaloDePeriodos("201201", "201206")
+                        .nivel("N1"));
+        serie.forEach(o -> System.out.printf(
+                "    %s: %s%n",
+                o.periodo(),
+                o.valor().comoBigDecimal().map(v -> v + " " + o.unidade()).orElse("(" + o.valor().estado() + ")")));
+
+        System.out.println();
+        System.out.println("== Sentinela: soja não plantada em São Paulo (PAM 1612) é zero absoluto, não ausência ==");
+        ibge.agregados()
+                .listarObservacoes(ConsultaDados.doAgregado(1612)
+                        .variavel(109)
+                        .periodos("2021")
+                        .localidades("N6", 3550308)
+                        .classificacao(81, 2713))
+                .forEach(o -> System.out.printf(
+                        "    %s = %s (estado: %s, presente: %s)%n",
+                        o.localidade().nome(),
+                        o.valor().comoBigDecimal().map(Object::toString).orElse("ausente"),
+                        o.valor().estado(),
+                        o.valor().presente()));
+
+        System.out.println();
+        System.out.println("== Escape hatch tabular (visão flat): nº de linhas (fora o cabeçalho) ==");
+        int linhas = ibge.agregados()
+                        .obterDadosFlat(ConsultaDados.doAgregado(IPCA)
+                                .variavel(63)
+                                .intervaloDePeriodos("201201", "201206")
+                                .nivel("N1"))
+                        .size()
+                - 1;
+        System.out.println("    linhas de dados: " + linhas);
 
         System.out.println();
         System.out.println("== Validação local evita o 500 do IBGE para agregado inválido ==");

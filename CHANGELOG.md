@@ -75,3 +75,14 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
   (os resultados trazem o nome para o casamento); a década é restrita às válidas (evita o `HTTP 500`); e o
   sexo nunca é deduzido do eco da resposta (por vezes nulo mesmo com o filtro aplicado). Um nome é validado
   como só letras antes de ir ao caminho, barrando injeção.
+- Agregados/SIDRA: **endpoint de dados** (a série de valores) — `listarObservacoes(ConsultaDados)` devolve o
+  retorno canônico, achatando a estrutura aninhada do SIDRA (variável → resultados → séries → período→valor)
+  numa lista plana de `Observacao`, com o `Valor` já interpretado; `obterDadosFlat(ConsultaDados)` é o
+  escape hatch tabular (visão `flat`). A consulta é montada pela DSL `ConsultaDados`
+  (`doAgregado`/`variavel`/`periodos`/`intervaloDePeriodos`/`nivel`/`localidades`/`classificacao`). Modelos
+  novos em `model.agregados`: `Observacao`, `Valor`, `EstadoValor`, `CategoriaSelecionada`. Trata os
+  sentinelas do IBGE com correção: `-` é **zero absoluto** (valor zero, presente — nunca somado como vazio),
+  enquanto `..`/`...`/`X` são ausências (não aplicável / indisponível / sigiloso). Validação local (agregado,
+  variáveis, categorias positivos; nível/período em formato válido; `localidades` obrigatório) evita o
+  `HTTP 500` do SIDRA onde dá; combinações que só os metadados conhecem (um nível que o agregado não publica)
+  ainda propagam `IbgeServerException`.

@@ -75,6 +75,22 @@ ibge.agregados().listarAgregados();                   // catálogo de agregados,
 ibge.agregados().buscarMetadados(1419);               // Optional<MetadadosAgregado>: variáveis, classificações, níveis
 ibge.agregados().listarPeriodos(1419);                // períodos de referência (ex.: "201201")
 ibge.agregados().listarLocalidades(1419, "N3");       // localidades por nível (N1 Brasil, N3 UF, N6 município)
+
+// os dados em si (a série de valores):
+ibge.agregados().listarObservacoes(                   // List<Observacao> (achatada; Valor já interpretado)
+        ConsultaDados.doAgregado(1419).variavel(63).periodos("201201").nivel("N1"));
+ibge.agregados().obterDadosFlat(                      // escape hatch tabular (visão flat)
+        ConsultaDados.doAgregado(1419).variavel(63).periodos("201201").nivel("N1"));
+```
+
+Nomes (Censo) — frequência e ranking de prenomes:
+
+```java
+ibge.nomes().buscarFrequencia("maria");                 // Optional<FrequenciaNome>: série por década
+ibge.nomes().listarFrequencias(List.of("maria", "jose")); // vários de uma vez (case por nome: a ordem não segue a consulta)
+ibge.nomes().listarFrequenciasPorUf("maria");           // por UF, com proporção por 100 mil hab.
+ibge.nomes().listarRanking();                           // os 20 nomes mais frequentes
+ibge.nomes().listarRanking(Decada.DE_1990, ConsultaNomes.criar().naUf(Uf.RJ).comSexo(Sexo.FEMININO)); // ranking recortado
 ```
 
 Nomes (Censo) — frequência e ranking de prenomes:

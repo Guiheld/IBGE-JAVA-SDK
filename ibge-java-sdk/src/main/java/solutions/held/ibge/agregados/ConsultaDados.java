@@ -1,0 +1,290 @@
+package solutions.held.ibge.agregados;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
+
+/**
+ * Consulta tipada à série de dados de um agregado do SIDRA (a DSL do endpoint de dados).
+ *
+ * <p>
+ *     Monta, de forma imutável e validada, a requisição de dados: o agregado (obrigatório), as variáveis,
+ *     os períodos, as localidades (por nível, com ou sem recorte) e as classificações. É construída por
+ *     encadeamento a partir de {@link #doAgregado(int)}, e cada método devolve uma nova instância:
+ * </p>
+ *
+ * <pre>{@code
+ * ConsultaDados consulta = ConsultaDados.doAgregado(1419)
+ *         .variavel(63)                 // IPCA - Variação mensal (vazio = todas)
+ *         .periodos("201201", "201202") // ou intervaloDePeriodos("201201", "201212")
+ *         .localidades("N6", 3550308)   // municípios; ou nivel("N1") para o Brasil inteiro
+ *         .classificacao(315, 7169);    // classificação 315, categoria 7169
+ * List<Observacao> dados = ibge.agregados().listarObservacoes(consulta);
+ * }</pre>
+ *
+ * <p>
+ *     As defesas locais evitam o {@code HTTP 500} determinístico do SIDRA para consultas malformadas:
+ *     agregado, variáveis, códigos de localidade e de categoria positivos; nível e período em formato
+ *     válido; e <strong>ao menos uma localidade</strong> é exigida na hora da consulta (o SIDRA responde
+ *     500 sem {@code localidades}). Combinações que só os metadados conhecem (um nível que o agregado não
+ *     publica, por exemplo) ainda podem resultar em {@code 500}, propagado como
+ *     {@link solutions.held.ibge.exception.IbgeServerException}.
+ * </p>
+ *
+ * @author Guilherme A. Held
+ * @since 30/11/2026
+ */
+public final class ConsultaDados {
+
+    private static final Pattern PERIODO = Pattern.compile("\\d{4,6}");
+    private static final Pattern NIVEL = Pattern.compile("[A-Za-z0-9]+");
+    private static final String SEPARADOR_CAMINHO = "%7C";
+
+    private final int agregado;
+    private final List<Integer> variaveis;
+    private final List<String> periodos;
+    private final String intervaloDe;
+    private final String intervaloAte;
+    private final List<String> localidades;
+    private final List<String> classificacoes;
+
+    private ConsultaDados(
+            int agregado,
+            List<Integer> variaveis,
+            List<String> periodos,
+            String intervaloDe,
+            String intervaloAte,
+            List<String> localidades,
+            List<String> classificacoes) {
+        this.agregado = agregado;
+        this.variaveis = variaveis;
+        this.periodos = periodos;
+        this.intervaloDe = intervaloDe;
+        this.intervaloAte = intervaloAte;
+        this.localidades = localidades;
+        this.classificacoes = classificacoes;
+    }
+
+    /**
+     * Inicia uma consulta ao agregado informado.
+     *
+     * @param agregado código numérico do agregado (por exemplo, {@code 1419})
+     * @return uma nova consulta
+     * @throws IllegalArgumentException quando {@code agregado} não é positivo
+     * @since 30/11/2026
+     */
+    public static ConsultaDados doAgregado(int agregado) {
+        exigirPositivo(agregado, "agregado");
+        return new ConsultaDados(agregado, List.of(), List.of(), null, null, List.of(), List.of());
+    }
+
+    /**
+     * Acrescenta uma ou mais variáveis ao recorte. Sem nenhuma variável, a consulta traz todas
+     * ({@code all}).
+     *
+     * @param ids códigos das variáveis (por exemplo, {@code 63})
+     * @return uma nova consulta com as variáveis acrescentadas
+     * @throws IllegalArgumentException quando algum código não é positivo
+     * @since 30/11/2026
+     */
+    public ConsultaDados variavel(int... ids) {
+        List<Integer> novas = new ArrayList<>(this.variaveis);
+        for (int id : ids) {
+            exigirPositivo(id, "variável");
+            novas.add(id);
+        }
+        return new ConsultaDados(
+                this.agregado,
+                List.copyOf(novas),
+                this.periodos,
+                this.intervaloDe,
+                this.intervaloAte,
+                this.localidades,
+                this.classificacoes);
+    }
+
+    /**
+     * Define os períodos pela lista (substitui um intervalo definido antes). Sem períodos, a consulta usa
+     * o padrão do IBGE (os períodos mais recentes).
+     *
+     * @param periodos códigos de período (por exemplo, {@code "201201"})
+     * @return uma nova consulta com os períodos definidos
+     * @throws IllegalArgumentException quando algum período não tem o formato esperado (4 a 6 dígitos)
+     * @since 30/11/2026
+     */
+    public ConsultaDados periodos(String... periodos) {
+        List<String> lista = new ArrayList<>();
+        for (String periodo : periodos) {
+            exigirPeriodo(periodo);
+            lista.add(periodo.strip());
+        }
+        return new ConsultaDados(
+                this.agregado, this.variaveis, List.copyOf(lista), null, null, this.localidades, this.classificacoes);
+    }
+
+    /**
+     * Define um intervalo de períodos (substitui uma lista de períodos definida antes).
+     *
+     * @param de período inicial (por exemplo, {@code "201201"})
+     * @param ate período final (por exemplo, {@code "201212"})
+     * @return uma nova consulta com o intervalo definido
+     * @throws IllegalArgumentException quando algum extremo não tem o formato esperado (4 a 6 dígitos)
+     * @since 30/11/2026
+     */
+    public ConsultaDados intervaloDePeriodos(String de, String ate) {
+        exigirPeriodo(de);
+        exigirPeriodo(ate);
+        return new ConsultaDados(
+                this.agregado,
+                this.variaveis,
+                List.of(),
+                de.strip(),
+                ate.strip(),
+                this.localidades,
+                this.classificacoes);
+    }
+
+    /**
+     * Acrescenta um nível territorial inteiro (todas as localidades do nível, por exemplo {@code "N1"}
+     * para o Brasil ou {@code "N3"} para as UFs).
+     *
+     * @param nivel código do nível (por exemplo, {@code "N1"})
+     * @return uma nova consulta com o nível acrescentado
+     * @throws IllegalArgumentException quando {@code nivel} não é alfanumérico
+     * @since 30/11/2026
+     */
+    public ConsultaDados nivel(String nivel) {
+        exigirNivel(nivel);
+        return comLocalidade(nivel.strip());
+    }
+
+    /**
+     * Acrescenta localidades específicas de um nível (por exemplo, {@code localidades("N6", 3550308)}).
+     *
+     * @param nivel código do nível (por exemplo, {@code "N6"})
+     * @param codigos códigos das localidades do nível (ao menos um)
+     * @return uma nova consulta com as localidades acrescentadas
+     * @throws IllegalArgumentException quando {@code nivel} não é alfanumérico, {@code codigos} é vazio ou
+     *     algum código não é positivo
+     * @since 30/11/2026
+     */
+    public ConsultaDados localidades(String nivel, int... codigos) {
+        exigirNivel(nivel);
+        if (codigos.length == 0) {
+            throw new IllegalArgumentException("informe ao menos um código de localidade (ou use nivel()).");
+        }
+        List<String> lista = new ArrayList<>();
+        for (int codigo : codigos) {
+            exigirPositivo(codigo, "código de localidade");
+            lista.add(String.valueOf(codigo));
+        }
+        return comLocalidade(nivel.strip() + "[" + String.join(",", lista) + "]");
+    }
+
+    /**
+     * Acrescenta um recorte por classificação. Sem categorias, usa todas ({@code [all]}).
+     *
+     * @param classificacao código da classificação (por exemplo, {@code 315})
+     * @param categorias códigos das categorias (por exemplo, {@code 7169}); vazio = todas
+     * @return uma nova consulta com a classificação acrescentada
+     * @throws IllegalArgumentException quando {@code classificacao} ou alguma categoria não é positiva
+     * @since 30/11/2026
+     */
+    public ConsultaDados classificacao(int classificacao, int... categorias) {
+        exigirPositivo(classificacao, "classificação");
+        String selecao;
+        if (categorias.length == 0) {
+            selecao = "all";
+        } else {
+            List<String> lista = new ArrayList<>();
+            for (int categoria : categorias) {
+                exigirPositivo(categoria, "categoria");
+                lista.add(String.valueOf(categoria));
+            }
+            selecao = String.join(",", lista);
+        }
+        List<String> novas = new ArrayList<>(this.classificacoes);
+        novas.add(classificacao + "[" + selecao + "]");
+        return new ConsultaDados(
+                this.agregado,
+                this.variaveis,
+                this.periodos,
+                this.intervaloDe,
+                this.intervaloAte,
+                this.localidades,
+                List.copyOf(novas));
+    }
+
+    private ConsultaDados comLocalidade(String localidade) {
+        List<String> novas = new ArrayList<>(this.localidades);
+        novas.add(localidade);
+        return new ConsultaDados(
+                this.agregado,
+                this.variaveis,
+                this.periodos,
+                this.intervaloDe,
+                this.intervaloAte,
+                List.copyOf(novas),
+                this.classificacoes);
+    }
+
+    int agregado() {
+        return this.agregado;
+    }
+
+    /**
+     * Monta o sufixo de caminho após o agregado: {@code /periodos/.../variaveis/...} (ou só
+     * {@code /variaveis/...} quando não há períodos). Os separadores de lista vão percent-codificados,
+     * pois o pipe cru é ilegal em caminho de URI.
+     */
+    String caminhoSuffix() {
+        StringBuilder sufixo = new StringBuilder();
+        if (this.intervaloDe != null) {
+            sufixo.append("/periodos/").append(this.intervaloDe).append('-').append(this.intervaloAte);
+        } else if (!this.periodos.isEmpty()) {
+            sufixo.append("/periodos/").append(String.join(SEPARADOR_CAMINHO, this.periodos));
+        }
+        sufixo.append("/variaveis/");
+        if (this.variaveis.isEmpty()) {
+            sufixo.append("all");
+        } else {
+            sufixo.append(this.variaveis.stream().map(String::valueOf).collect(Collectors.joining(SEPARADOR_CAMINHO)));
+        }
+        return sufixo.toString();
+    }
+
+    /**
+     * Valor do parâmetro {@code localidades} (níveis e recortes juntos por {@code |}), ou {@code null}
+     * quando nenhum foi informado.
+     */
+    String localidadesParam() {
+        return this.localidades.isEmpty() ? null : String.join("|", this.localidades);
+    }
+
+    /**
+     * Valor do parâmetro {@code classificacao}, ou {@code null} quando nenhuma foi informada.
+     */
+    String classificacaoParam() {
+        return this.classificacoes.isEmpty() ? null : String.join("|", this.classificacoes);
+    }
+
+    private static void exigirPositivo(int valor, String nome) {
+        if (valor <= 0) {
+            throw new IllegalArgumentException("O código de " + nome + " deve ser positivo; recebido: " + valor + ".");
+        }
+    }
+
+    private static void exigirPeriodo(String periodo) {
+        if (periodo == null || !PERIODO.matcher(periodo.strip()).matches()) {
+            throw new IllegalArgumentException("período deve ter de 4 a 6 dígitos; recebido: " + periodo + ".");
+        }
+    }
+
+    private static void exigirNivel(String nivel) {
+        if (nivel == null || !NIVEL.matcher(nivel.strip()).matches()) {
+            throw new IllegalArgumentException(
+                    "nível deve ser alfanumérico (por exemplo, \"N6\"); recebido: " + nivel + ".");
+        }
+    }
+}
