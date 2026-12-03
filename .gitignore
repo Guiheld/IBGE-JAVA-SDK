@@ -41,3 +41,6 @@ settings-security.xml
 /mvnw.cmd
 /mvnw
 /.mvn/
+
+#anotações de decisão/observações arquiteturais
+/docs/adr

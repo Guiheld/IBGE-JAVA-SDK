@@ -5,7 +5,7 @@ Todas as mudanças relevantes deste projeto serão documentadas neste arquivo.
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto adota o
 [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
-## [0.1.0] — Não lançado
+## [0.1.0] — 2026-12-03
 
 ### Adicionado
 - Esqueleto do reator Maven multi-módulo: `ibge-dados-parent` agregando o core `ibge-java-sdk` e o
