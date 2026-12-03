@@ -86,3 +86,9 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
   variáveis, categorias positivos; nível/período em formato válido; `localidades` obrigatório) evita o
   `HTTP 500` do SIDRA onde dá; combinações que só os metadados conhecem (um nível que o agregado não publica)
   ainda propagam `IbgeServerException`.
+- **Spring Boot Starter** (`ibge-java-sdk-spring-boot-starter`): auto-configuração que expõe um
+  `IbgeClient` pronto para injeção, configurável pelas propriedades `ibge.*` (`IbgeProperties` — url base,
+  tempos limite, política de novas tentativas, vazão e User-Agent, todas opcionais, durações no formato do
+  Spring). Um `IbgeClientConfigCustomizer` cobre o que não cabe em propriedade (`HttpClient` próprio,
+  `ObjectMapper` custom), aplicado depois das propriedades. Os beans são `@ConditionalOnMissingBean`, então
+  o aplicativo pode sobrepô-los. Registrada por `AutoConfiguration.imports` (Spring Boot 3.x).

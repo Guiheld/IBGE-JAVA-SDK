@@ -93,22 +93,41 @@ ibge.nomes().listarRanking();                           // os 20 nomes mais freq
 ibge.nomes().listarRanking(Decada.DE_1990, ConsultaNomes.criar().naUf(Uf.RJ).comSexo(Sexo.FEMININO)); // ranking recortado
 ```
 
-Nomes (Censo) — frequência e ranking de prenomes:
-
-```java
-ibge.nomes().buscarFrequencia("maria");                 // Optional<FrequenciaNome>: série por década
-ibge.nomes().listarFrequencias(List.of("maria", "jose")); // vários de uma vez (case por nome: a ordem não segue a consulta)
-ibge.nomes().listarFrequenciasPorUf("maria");           // por UF, com proporção por 100 mil hab.
-ibge.nomes().listarRanking();                           // os 20 nomes mais frequentes
-ibge.nomes().listarRanking(Decada.DE_1990, ConsultaNomes.criar().naUf(Uf.RJ).comSexo(Sexo.FEMININO)); // ranking recortado
-```
-
 As buscas por identificador devolvem `Optional`; as listagens, `List` imutável e nunca nula. Em
 Localidades, o IBGE responde `HTTP 200` com `[]` (não `404`) para identificadores inexistentes — a SDK
 traduz isso para um `Optional` vazio. Já em Agregados, um agregado inexistente provoca um `HTTP 500`
 determinístico (propagado como `IbgeServerException`); por isso a SDK valida localmente que o código do
 agregado é positivo. Para personalizar tempos limite, vazão ou o `HttpClient`, use
 `IbgeClient.comConfig(IbgeClientConfig.builder()...build())`.
+
+### Com Spring Boot
+
+Com o starter, o `IbgeClient` é injetável e configurável por `ibge.*` — nada de montar o cliente à mão:
+
+```xml
+<dependency>
+    <groupId>solutions.held</groupId>
+    <artifactId>ibge-java-sdk-spring-boot-starter</artifactId>
+    <version>0.1.0</version>
+</dependency>
+```
+
+```java
+@Service
+class MeuServico {
+    private final IbgeClient ibge;
+    MeuServico(IbgeClient ibge) { this.ibge = ibge; }
+}
+```
+
+```yaml
+ibge:
+  timeout-resposta: 45s
+  max-tentativas: 5
+```
+
+Detalhes (todas as chaves, customizador, cache, testes) no
+[README do starter](ibge-java-sdk-spring-boot-starter/README.md).
 
 ## Documentação
 
