@@ -1,13 +1,19 @@
 package solutions.held.ibge.agregados;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import solutions.held.ibge.internal.HttpTransport;
+import solutions.held.ibge.internal.QueryParams;
+import solutions.held.ibge.model.agregados.CategoriaSelecionada;
 import solutions.held.ibge.model.agregados.LocalidadeAgregado;
 import solutions.held.ibge.model.agregados.MetadadosAgregado;
+import solutions.held.ibge.model.agregados.Observacao;
 import solutions.held.ibge.model.agregados.PeriodoAgregado;
 import solutions.held.ibge.model.agregados.PesquisaAgregados;
+import solutions.held.ibge.model.agregados.Valor;
 
 /**
  * Sub-API de Agregados (SIDRA) do IBGE: a estrutura dos agregados estatísticos.
@@ -18,7 +24,9 @@ import solutions.held.ibge.model.agregados.PesquisaAgregados;
  *     ({@link #buscarMetadados(int)} — variáveis, classificações, periodicidade e níveis territoriais),
  *     os períodos de referência ({@link #listarPeriodos(int)}) e as localidades disponíveis por nível
  *     territorial ({@link #listarLocalidades(int, String)}). A consulta dos próprios dados (a série de
- *     valores) é a etapa seguinte.
+ *     valores) vem por {@link #listarObservacoes(ConsultaDados)} (retorno canônico, achatado e
+ *     interpretado) e {@link #obterDadosFlat(ConsultaDados)} (visão tabular crua), com a consulta montada
+ *     pela DSL {@link ConsultaDados}.
  * </p>
  *
  * <p>
@@ -126,6 +134,132 @@ public final class AgregadosApi {
         }
         return this.transporte.obterLista(
                 this.urlBase + CAMINHO + "/" + agregado + "/localidades/" + normalizado, LocalidadeAgregado.class);
+    }
+
+    /**
+     * Consulta a série de dados de um agregado e devolve as observações já achatadas e interpretadas.
+     *
+     * <p>Retorno canônico do endpoint de dados: a estrutura aninhada do SIDRA (variável &rarr; resultados
+     * &rarr; séries &rarr; mapa período&rarr;valor) vira uma lista plana de {@link Observacao}, uma por
+     * célula, com o {@link Valor} já interpretado (número ou ausência; o sentinela {@code "-"} vira zero
+     * absoluto). A consulta (variáveis, períodos, localidades e classificações) é montada com
+     * {@link ConsultaDados}.</p>
+     *
+     * @param consulta a consulta de dados (ao menos uma localidade)
+     * @return a lista imutável de observações, vazia quando não há dados
+     * @throws NullPointerException quando {@code consulta} é nula
+     * @throws IllegalArgumentException quando nenhuma localidade foi informada
+     * @throws solutions.held.ibge.exception.IbgeServerException quando a consulta é inválida para o
+     *     agregado (o SIDRA responde {@code HTTP 500}, por exemplo para um nível que o agregado não publica)
+     * @since 30/11/2026
+     */
+    public List<Observacao> listarObservacoes(ConsultaDados consulta) {
+        return achatar(this.transporte.obterLista(this.montarUrlDados(consulta, null), VariavelDadosWire.class));
+    }
+
+    /**
+     * Consulta a série de dados na visão tabular {@code flat} do SIDRA (escape hatch cru).
+     *
+     * <p>Devolve a lista de linhas tal como o IBGE as serializa: o <strong>primeiro</strong> elemento é o
+     * cabeçalho (código da coluna &rarr; rótulo) e os demais são as linhas de dados (código da coluna
+     * &rarr; valor, incluindo {@code "V"} para o valor). É útil para exportação tabular direta; para uso
+     * tipado, prefira {@link #listarObservacoes(ConsultaDados)}.</p>
+     *
+     * <p>A visão {@code OLAP} do SIDRA não é exposta à parte: ela carrega a mesma informação da visão
+     * padrão com as chaves renomeadas, e {@link #listarObservacoes(ConsultaDados)} já a entrega tipada.</p>
+     *
+     * @param consulta a consulta de dados (ao menos uma localidade)
+     * @return a lista externa imutável (cabeçalho seguido das linhas), vazia quando não há dados; cada
+     *     linha é um mapa mutável, por ser um escape hatch cru
+     * @throws NullPointerException quando {@code consulta} é nula
+     * @throws IllegalArgumentException quando nenhuma localidade foi informada
+     * @since 30/11/2026
+     */
+    public List<Map<String, Object>> obterDadosFlat(ConsultaDados consulta) {
+        return this.transporte.obterListaDeMapas(this.montarUrlDados(consulta, "flat"));
+    }
+
+    private String montarUrlDados(ConsultaDados consulta, String view) {
+        Objects.requireNonNull(consulta, "consulta não pode ser nula.");
+        String localidades = consulta.localidadesParam();
+        if (localidades == null) {
+            throw new IllegalArgumentException(
+                    "informe ao menos uma localidade (nivel/localidades) — o SIDRA exige o parâmetro localidades.");
+        }
+        StringBuilder url = new StringBuilder(this.urlBase)
+                .append(CAMINHO)
+                .append('/')
+                .append(consulta.agregado())
+                .append(consulta.caminhoSuffix());
+        QueryParams parametros = new QueryParams()
+                .adicionar("localidades", localidades)
+                .adicionar("classificacao", consulta.classificacaoParam())
+                .adicionar("view", view);
+        if (!parametros.vazio()) {
+            url.append('?').append(parametros.paraQueryString());
+        }
+        return url.toString();
+    }
+
+    private static List<Observacao> achatar(List<VariavelDadosWire> variaveis) {
+        List<Observacao> observacoes = new ArrayList<>();
+        for (VariavelDadosWire variavel : variaveis) {
+            for (VariavelDadosWire.ResultadoWire resultado : nvl(variavel.resultados())) {
+                List<CategoriaSelecionada> categorias = categoriasDe(resultado);
+                for (VariavelDadosWire.SerieWire serie : nvl(resultado.series())) {
+                    for (Map.Entry<String, String> ponto : nvl(serie.serie()).entrySet()) {
+                        observacoes.add(new Observacao(
+                                variavel.id(),
+                                variavel.variavel(),
+                                variavel.unidade(),
+                                categorias,
+                                serie.localidade(),
+                                ponto.getKey(),
+                                valorDe(ponto.getValue())));
+                    }
+                }
+            }
+        }
+        return List.copyOf(observacoes);
+    }
+
+    private static List<CategoriaSelecionada> categoriasDe(VariavelDadosWire.ResultadoWire resultado) {
+        List<CategoriaSelecionada> categorias = new ArrayList<>();
+        for (VariavelDadosWire.ClassificacaoWire classificacao : nvl(resultado.classificacoes())) {
+            for (Map.Entry<String, String> categoria :
+                    nvl(classificacao.categoria()).entrySet()) {
+                categorias.add(new CategoriaSelecionada(
+                        classificacao.id(),
+                        classificacao.nome(),
+                        interpretarCodigo(categoria.getKey()),
+                        categoria.getValue()));
+            }
+        }
+        return categorias;
+    }
+
+    private static Valor valorDe(String bruto) {
+        // Uma célula com valor JSON null (anomalia — o SIDRA usa sentinelas de texto) degrada para uma
+        // ausência (DESCONHECIDO), em vez de derrubar o achatamento inteiro.
+        return Valor.de(bruto == null ? "" : bruto);
+    }
+
+    private static int interpretarCodigo(String codigo) {
+        try {
+            return Integer.parseInt(codigo.strip());
+        } catch (NumberFormatException e) {
+            // Os códigos de categoria do SIDRA são numéricos; um não-numérico é inesperado, mas não deve
+            // derrubar a consulta inteira.
+            return 0;
+        }
+    }
+
+    private static <T> List<T> nvl(List<T> lista) {
+        return lista == null ? List.of() : lista;
+    }
+
+    private static <K, V> Map<K, V> nvl(Map<K, V> mapa) {
+        return mapa == null ? Map.of() : mapa;
     }
 
     private void exigirAgregadoPositivo(int agregado) {

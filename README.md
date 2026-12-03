@@ -75,6 +75,12 @@ ibge.agregados().listarAgregados();                   // catálogo de agregados,
 ibge.agregados().buscarMetadados(1419);               // Optional<MetadadosAgregado>: variáveis, classificações, níveis
 ibge.agregados().listarPeriodos(1419);                // períodos de referência (ex.: "201201")
 ibge.agregados().listarLocalidades(1419, "N3");       // localidades por nível (N1 Brasil, N3 UF, N6 município)
+
+// os dados em si (a série de valores):
+ibge.agregados().listarObservacoes(                   // List<Observacao> (achatada; Valor já interpretado)
+        ConsultaDados.doAgregado(1419).variavel(63).periodos("201201").nivel("N1"));
+ibge.agregados().obterDadosFlat(                      // escape hatch tabular (visão flat)
+        ConsultaDados.doAgregado(1419).variavel(63).periodos("201201").nivel("N1"));
 ```
 
 Nomes (Censo) — frequência e ranking de prenomes:
