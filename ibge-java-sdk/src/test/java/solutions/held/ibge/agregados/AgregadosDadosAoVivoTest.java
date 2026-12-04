@@ -54,6 +54,18 @@ class AgregadosDadosAoVivoTest {
 
     @Test
     @RequerIbge
+    @CobreRota(RotaIbge.AGREGADOS_DADOS)
+    @DisplayName("Últimos N ao vivo: ultimosPeriodos(6) traz no máximo os 6 períodos mais recentes")
+    void ultimosPeriodosAoVivo() {
+        List<Observacao> obs = this.api.listarObservacoes(
+                ConsultaDados.doAgregado(1419).variavel(63).ultimosPeriodos(6).nivel("N1"));
+        Assertions.assertFalse(obs.isEmpty());
+        long periodos = obs.stream().map(Observacao::periodo).distinct().count();
+        Assertions.assertTrue(periodos >= 1 && periodos <= 6, "no máximo os últimos 6 períodos; veio " + periodos);
+    }
+
+    @Test
+    @RequerIbge
     @DisplayName("Sentinela '...' ao vivo: IPCA não medido no município de SP em 201201 é indisponível")
     void sentinelaIndisponivel() {
         List<Observacao> obs = this.api.listarObservacoes(

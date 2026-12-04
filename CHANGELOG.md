@@ -50,6 +50,9 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
   `periodo`, `assunto`, `classificacao`, `periodicidade` e/ou `nivel` (parâmetros de query de `/agregados`);
   `listarAgregados()` sem filtro continua trazendo o catálogo completo. Modelo novo `FiltroAgregados`
   (imutável e encadeável).
+- Agregados: **últimos N períodos** — `ConsultaDados.ultimosPeriodos(int n)` consulta os `n` resultados mais
+  recentes (o `/periodos/-n` do SIDRA). É mutuamente exclusivo com `periodos(...)` e
+  `intervaloDePeriodos(...)` — a última chamada vence.
 
 ### Corrigido
 - Localidades: `buscarRegiaoMetropolitana`, `buscarAglomeracaoUrbana` e `buscarRegiaoIntegradaDesenvolvimento`

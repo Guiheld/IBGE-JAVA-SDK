@@ -251,6 +251,49 @@ class AgregadosDadosTest {
     }
 
     @Test
+    @CobreRota(RotaIbge.AGREGADOS_DADOS)
+    @DisplayName("Últimos N períodos: caminho /periodos/-N, exclusivo com lista e intervalo")
+    void ultimosPeriodos() {
+        this.api.listarObservacoes(
+                ConsultaDados.doAgregado(1419).variavel(63).ultimosPeriodos(6).nivel("N1"));
+        Assertions.assertTrue(
+                this.ultimaUri.getRawPath().endsWith("/agregados/1419/periodos/-6/variaveis/63"),
+                "últimos N vira /periodos/-N");
+
+        this.api.listarObservacoes(ConsultaDados.doAgregado(1419)
+                .variavel(63)
+                .periodos("201201")
+                .ultimosPeriodos(6)
+                .nivel("N1"));
+        Assertions.assertTrue(
+                this.ultimaUri.getRawPath().contains("/periodos/-6/"), "ultimosPeriodos substitui a lista");
+
+        this.api.listarObservacoes(ConsultaDados.doAgregado(1419)
+                .variavel(63)
+                .ultimosPeriodos(6)
+                .periodos("201202")
+                .nivel("N1"));
+        Assertions.assertTrue(
+                this.ultimaUri.getRawPath().contains("/periodos/201202/variaveis/"),
+                "a lista substitui ultimosPeriodos");
+
+        this.api.listarObservacoes(ConsultaDados.doAgregado(1419)
+                .variavel(63)
+                .intervaloDePeriodos("201201", "201203")
+                .ultimosPeriodos(6)
+                .nivel("N1"));
+        Assertions.assertTrue(
+                this.ultimaUri.getRawPath().contains("/periodos/-6/"), "ultimosPeriodos substitui o intervalo");
+
+        Assertions.assertThrows(
+                IllegalArgumentException.class,
+                () -> ConsultaDados.doAgregado(1419).ultimosPeriodos(0));
+        Assertions.assertThrows(
+                IllegalArgumentException.class,
+                () -> ConsultaDados.doAgregado(1419).ultimosPeriodos(-1));
+    }
+
+    @Test
     @DisplayName("Sem períodos e sem variáveis: caminho /variaveis/all, nível inteiro em localidades")
     void padroesDeCaminho() {
         this.api.listarObservacoes(ConsultaDados.doAgregado(1419).nivel("N1"));
