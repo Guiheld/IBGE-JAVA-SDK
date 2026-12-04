@@ -29,6 +29,9 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
   também como pai de microrregiões.
 - Localidades: **UFs por região** — `listarEstados(Escopo)` (`/regioes/{região}/estados`), completando a
   última rota aninhada de estados que a API oferece.
+- Localidades: **recorte por região imediata** — nova fábrica `Escopo.regiaoImediata(int)`, que destrava
+  `listarMunicipios`, `listarDistritos` e `listarSubdistritos` sobre `/regioes-imediatas/{id}/...` (as
+  três rotas aninhadas de região imediata que faltavam).
 
 ## [0.1.0] — 2026-12-03
 
