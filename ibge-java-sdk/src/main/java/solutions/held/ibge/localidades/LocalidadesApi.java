@@ -451,13 +451,14 @@ public final class LocalidadesApi {
      * @param id código da unidade regional (cadeia de dígitos com zeros à esquerda, por exemplo
      *     {@code "00101"})
      * @return a unidade regional, ou vazio quando não encontrada ou quando o identificador é em branco
+     *     ou não numérico
      * @throws NullPointerException quando {@code id} é nulo
      * @since 29/11/2026
      */
     public Optional<RegiaoMetropolitana> buscarRegiaoMetropolitana(String id) {
         Objects.requireNonNull(id, "id não pode ser nulo.");
         String normalizado = id.strip();
-        if (normalizado.isEmpty()) {
+        if (!normalizado.matches("[0-9]+")) {
             return Optional.empty();
         }
         return this.transporte.obterUnico(
@@ -479,14 +480,17 @@ public final class LocalidadesApi {
      *
      * @param id código da aglomeração (cadeia de dígitos com zeros à esquerda, por exemplo
      *     {@code "00301"})
-     * @return a aglomeração, ou vazio quando não encontrada ou quando o identificador é em branco
+     * @return a aglomeração, ou vazio quando não encontrada ou quando o identificador é em branco ou não
+     *     numérico
      * @throws NullPointerException quando {@code id} é nulo
      * @since 29/11/2026
      */
     public Optional<AglomeracaoUrbana> buscarAglomeracaoUrbana(String id) {
         Objects.requireNonNull(id, "id não pode ser nulo.");
         String normalizado = id.strip();
-        if (normalizado.isEmpty()) {
+        // Apenas dígitos (com zeros à esquerda): o resto devolve vazio em vez de ir cru ao caminho da URL
+        // (barra injeção de caminho; alinhado à ADR 0001 §8, como em buscarEstadoPorSigla).
+        if (!normalizado.matches("[0-9]+")) {
             return Optional.empty();
         }
         return this.transporte.obterUnico(
@@ -516,14 +520,16 @@ public final class LocalidadesApi {
      *
      * @param id código da RIDE (cadeia de dígitos com zeros à esquerda, por exemplo {@code "07801"})
      * @return a região integrada de desenvolvimento, ou vazio quando não encontrada ou quando o
-     *     identificador é em branco
+     *     identificador é em branco ou não numérico
      * @throws NullPointerException quando {@code id} é nulo
      * @since 04/12/2026
      */
     public Optional<RegiaoIntegradaDesenvolvimento> buscarRegiaoIntegradaDesenvolvimento(String id) {
         Objects.requireNonNull(id, "id não pode ser nulo.");
         String normalizado = id.strip();
-        if (normalizado.isEmpty()) {
+        // Apenas dígitos (com zeros à esquerda): o resto devolve vazio em vez de ir cru ao caminho da URL
+        // (barra injeção de caminho; alinhado à ADR 0001 §8, como em buscarEstadoPorSigla).
+        if (!normalizado.matches("[0-9]+")) {
             return Optional.empty();
         }
         return this.transporte.obterUnico(
