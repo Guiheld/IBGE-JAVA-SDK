@@ -32,6 +32,10 @@ class RecursoVersaoTest {
                 () -> assertNotNull(versao, "propriedade 'version' ausente"),
                 () -> assertFalse(versao.isBlank(), "propriedade 'version' em branco"),
                 () -> assertFalse(versao.contains("${"), "version não foi filtrada: " + versao),
-                () -> assertTrue(versao.startsWith("0.1.0"), "esperava 0.1.0*, veio: " + versao));
+                () -> assertFalse(
+                        versao.equals("dev"), "version caiu no fallback 'dev' (o resource filtering não rodou)"),
+                () -> assertTrue(
+                        versao.matches("\\d+\\.\\d+\\.\\d+.*"),
+                        "version não parece um semver MAJOR.MINOR.PATCH: " + versao));
     }
 }

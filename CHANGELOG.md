@@ -5,6 +5,10 @@ Todas as mudanças relevantes deste projeto serão documentadas neste arquivo.
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto adota o
 [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [0.2.0] — Não lançado
+
+_Em desenvolvimento (2º ciclo: Pesquisas, Metadados, CNAE)._
+
 ## [0.1.0] — 2026-12-03
 
 ### Adicionado
