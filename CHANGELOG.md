@@ -47,6 +47,12 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
   `listarMunicipios`, `listarDistritos` e `listarSubdistritos` sobre `/regioes-imediatas/{id}/...` (as
   três rotas aninhadas de região imediata que faltavam).
 
+### Corrigido
+- Localidades: `buscarRegiaoMetropolitana`, `buscarAglomeracaoUrbana` e `buscarRegiaoIntegradaDesenvolvimento`
+  passam a validar que o `id` é numérico (dígitos, com zeros à esquerda) antes de montar o caminho — um `id`
+  não numérico agora devolve `Optional` vazio em vez de ir cru à URL. Barra injeção de caminho e evita um
+  erro não tratado de URI malformada, alinhando-se à ADR 0001 §8 (e ao que `buscarEstadoPorSigla` já fazia).
+
 ## [0.1.0] — 2026-12-03
 
 ### Adicionado

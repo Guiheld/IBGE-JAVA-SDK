@@ -132,6 +132,9 @@ class LocalidadesRegioesMetropolitanasTest {
         Assertions.assertEquals("Região Metropolitana de Porto Velho", pv.get().nome());
         Assertions.assertTrue(this.api.buscarRegiaoMetropolitana("99999").isEmpty());
         Assertions.assertTrue(this.api.buscarRegiaoMetropolitana("   ").isEmpty(), "id em branco não colapsa na lista");
+        Assertions.assertTrue(
+                this.api.buscarRegiaoMetropolitana("0A1").isEmpty(),
+                "id não numérico devolve vazio sem ir ao servidor");
     }
 
     @Test
@@ -167,6 +170,8 @@ class LocalidadesRegioesMetropolitanasTest {
         Assertions.assertTrue(this.api.buscarAglomeracaoUrbana("00301").isPresent());
         Assertions.assertTrue(this.api.buscarAglomeracaoUrbana("99999").isEmpty());
         Assertions.assertTrue(this.api.buscarAglomeracaoUrbana(" ").isEmpty());
+        Assertions.assertTrue(
+                this.api.buscarAglomeracaoUrbana("0A1").isEmpty(), "id não numérico devolve vazio sem ir ao servidor");
     }
 
     @Test
@@ -191,6 +196,9 @@ class LocalidadesRegioesMetropolitanasTest {
         Assertions.assertTrue(
                 this.api.buscarRegiaoIntegradaDesenvolvimento("99999").isEmpty());
         Assertions.assertTrue(this.api.buscarRegiaoIntegradaDesenvolvimento(" ").isEmpty());
+        Assertions.assertTrue(
+                this.api.buscarRegiaoIntegradaDesenvolvimento("0A1").isEmpty(),
+                "id não numérico devolve vazio sem ir ao servidor");
     }
 
     @Test
