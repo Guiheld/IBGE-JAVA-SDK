@@ -56,6 +56,9 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 - Agregados: **localidades em vários níveis** — `listarLocalidades(int, String, String...)` consulta
   `/localidades/{nivel}` com mais de um nível de uma vez (por exemplo, `listarLocalidades(1705, "N7", "N6")`);
   a sobrecarga de nível único (`listarLocalidades(int, String)`) segue inalterada.
+- Agregados: **variáveis padrão (`allxp`)** — `ConsultaDados.variaveisPadrao()` consulta apenas as variáveis
+  padrão do agregado, sem as variáveis percentuais geradas automaticamente pela API (o `allxp` do SIDRA).
+  Sem a chamada, o default segue `all` (que inclui as percentuais).
 
 ### Corrigido
 - Localidades: `buscarRegiaoMetropolitana`, `buscarAglomeracaoUrbana` e `buscarRegiaoIntegradaDesenvolvimento`

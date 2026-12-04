@@ -86,6 +86,8 @@ ibge.agregados().listarLocalidades(1705, "N7", "N6"); // vários níveis de uma 
 // os dados em si (a série de valores):
 ibge.agregados().listarObservacoes(                   // List<Observacao> (achatada; Valor já interpretado)
         ConsultaDados.doAgregado(1419).variavel(63).ultimosPeriodos(6).nivel("N1")); // últimos 6; ou .periodos("201201")
+ibge.agregados().listarObservacoes(                   // allxp: só as variáveis padrão (sem as percentuais)
+        ConsultaDados.doAgregado(1712).variaveisPadrao().nivel("N1"));
 ibge.agregados().obterDadosFlat(                      // escape hatch tabular (visão flat)
         ConsultaDados.doAgregado(1419).variavel(63).periodos("201201").nivel("N1"));
 ```

@@ -303,6 +303,26 @@ class AgregadosDadosTest {
     }
 
     @Test
+    @CobreRota(RotaIbge.AGREGADOS_DADOS)
+    @DisplayName("variaveisPadrao(): caminho /variaveis/allxp; sem ela o default é /variaveis/all")
+    void variaveisPadrao() {
+        this.api.listarObservacoes(
+                ConsultaDados.doAgregado(1419).variaveisPadrao().nivel("N1"));
+        Assertions.assertTrue(
+                this.ultimaUri.getRawPath().endsWith("/agregados/1419/variaveis/allxp"),
+                "variáveis padrão viram allxp");
+
+        this.api.listarObservacoes(ConsultaDados.doAgregado(1419).nivel("N1"));
+        Assertions.assertTrue(
+                this.ultimaUri.getRawPath().endsWith("/variaveis/all"), "sem a chamada, o default segue all");
+
+        this.api.listarObservacoes(
+                ConsultaDados.doAgregado(1419).variavel(63).variaveisPadrao().nivel("N1"));
+        Assertions.assertTrue(
+                this.ultimaUri.getRawPath().endsWith("/variaveis/63"), "variável específica prevalece sobre allxp");
+    }
+
+    @Test
     @CobreRota(RotaIbge.AGREGADOS_DADOS_FLAT)
     @DisplayName("Visão flat: devolve o cabeçalho seguido das linhas; view=flat na URI")
     void obterDadosFlat() {

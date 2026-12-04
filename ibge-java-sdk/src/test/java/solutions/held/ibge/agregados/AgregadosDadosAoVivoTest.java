@@ -114,4 +114,19 @@ class AgregadosDadosAoVivoTest {
                         .periodos("201201")
                         .localidades("N3", 33)));
     }
+
+    @Test
+    @RequerIbge
+    @CobreRota(RotaIbge.AGREGADOS_DADOS)
+    @DisplayName("variaveisPadrao() ao vivo (1712): allxp exclui as variáveis percentuais auto-geradas")
+    void variaveisPadraoAoVivo() {
+        List<Observacao> padrao = this.api.listarObservacoes(ConsultaDados.doAgregado(1712)
+                .variaveisPadrao()
+                .ultimosPeriodos(1)
+                .nivel("N1"));
+        Assertions.assertFalse(padrao.isEmpty());
+        Assertions.assertTrue(
+                padrao.stream().noneMatch(o -> o.variavelId() == 1000215 || o.variavelId() == 1000216),
+                "allxp não traz as variáveis percentuais 1000215/1000216 do 1712");
+    }
 }
