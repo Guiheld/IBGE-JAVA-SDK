@@ -323,6 +323,23 @@ class AgregadosDadosTest {
     }
 
     @Test
+    @CobreRota(RotaIbge.AGREGADOS_DADOS)
+    @DisplayName("localidadesNoContexto(): sintaxe N6[N3[...]] e contextos encadeados juntam com |")
+    void localidadesContextuais() {
+        this.api.listarObservacoes(ConsultaDados.doAgregado(1419).localidadesNoContexto("N6", "N3", 33, 35));
+        Assertions.assertTrue(
+                this.ultimaUri.getRawQuery().contains("localidades=N6%5BN3%5B33%2C35%5D%5D"),
+                "contexto de um nível superior vira N6[N3[...]] codificado");
+
+        this.api.listarObservacoes(ConsultaDados.doAgregado(1419)
+                .localidadesNoContexto("N6", "N3", 35)
+                .localidadesNoContexto("N6", "N2", 1));
+        Assertions.assertTrue(
+                this.ultimaUri.getRawQuery().contains("localidades=N6%5BN3%5B35%5D%5D%7CN6%5BN2%5B1%5D%5D"),
+                "contextos encadeados juntam-se com | (equivale a N6[N3[35],N2[1]])");
+    }
+
+    @Test
     @CobreRota(RotaIbge.AGREGADOS_DADOS_FLAT)
     @DisplayName("Visão flat: devolve o cabeçalho seguido das linhas; view=flat na URI")
     void obterDadosFlat() {

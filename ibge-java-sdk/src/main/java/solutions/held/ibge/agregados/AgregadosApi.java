@@ -39,6 +39,14 @@ import solutions.held.ibge.model.agregados.Valor;
  *     inexistente em {@link #listarLocalidades(int, String)} devolve lista vazia, sem erro.
  * </p>
  *
+ * <p>
+ *     Limite de volume: a consulta de dados ({@link #listarObservacoes(ConsultaDados)} e
+ *     {@link #obterDadosFlat(ConsultaDados)}) é limitada pelo IBGE a <strong>100.000 valores</strong> por
+ *     requisição. Acima disso o SIDRA responde o mesmo {@code HTTP 500} genérico (propagado como
+ *     {@link solutions.held.ibge.exception.IbgeServerException}), sem mensagem específica; reduza o recorte
+ *     (menos localidades, períodos, variáveis ou categorias) para voltar ao limite.
+ * </p>
+ *
  * <p>É imutável, sem estado e segura para uso concorrente. Obtenha-a por {@link
  * solutions.held.ibge.IbgeClient#agregados()}.</p>
  *
@@ -195,7 +203,8 @@ public final class AgregadosApi {
      * @throws NullPointerException quando {@code consulta} é nula
      * @throws IllegalArgumentException quando nenhuma localidade foi informada
      * @throws solutions.held.ibge.exception.IbgeServerException quando a consulta é inválida para o
-     *     agregado (o SIDRA responde {@code HTTP 500}, por exemplo para um nível que o agregado não publica)
+     *     agregado ou excede o limite de 100.000 valores (o SIDRA responde {@code HTTP 500}, por exemplo
+     *     para um nível que o agregado não publica)
      * @since 30/11/2026
      */
     public List<Observacao> listarObservacoes(ConsultaDados consulta) {

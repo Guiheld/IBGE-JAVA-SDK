@@ -129,4 +129,17 @@ class AgregadosDadosAoVivoTest {
                 padrao.stream().noneMatch(o -> o.variavelId() == 1000215 || o.variavelId() == 1000216),
                 "allxp não traz as variáveis percentuais 1000215/1000216 do 1712");
     }
+
+    @Test
+    @RequerIbge
+    @CobreRota(RotaIbge.AGREGADOS_DADOS)
+    @DisplayName("localidadesNoContexto() ao vivo (6579): N6[N3[35]] traz os 645 municípios de SP")
+    void localidadesContextuaisAoVivo() {
+        List<Observacao> obs =
+                this.api.listarObservacoes(ConsultaDados.doAgregado(6579).localidadesNoContexto("N6", "N3", 35));
+        long municipios = obs.stream().map(o -> o.localidade().id()).distinct().count();
+        Assertions.assertEquals(645, municipios, "SP tem 645 municípios");
+        Assertions.assertTrue(
+                obs.stream().allMatch(o -> o.localidade().id().startsWith("35")), "todo município de SP começa com 35");
+    }
 }

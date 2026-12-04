@@ -88,6 +88,8 @@ ibge.agregados().listarObservacoes(                   // List<Observacao> (achat
         ConsultaDados.doAgregado(1419).variavel(63).ultimosPeriodos(6).nivel("N1")); // últimos 6; ou .periodos("201201")
 ibge.agregados().listarObservacoes(                   // allxp: só as variáveis padrão (sem as percentuais)
         ConsultaDados.doAgregado(1712).variaveisPadrao().nivel("N1"));
+ibge.agregados().listarObservacoes(                   // contexto: os municípios (N6) de SP e RJ (N3 35,33)
+        ConsultaDados.doAgregado(6579).localidadesNoContexto("N6", "N3", 35, 33));
 ibge.agregados().obterDadosFlat(                      // escape hatch tabular (visão flat)
         ConsultaDados.doAgregado(1419).variavel(63).periodos("201201").nivel("N1"));
 ```
