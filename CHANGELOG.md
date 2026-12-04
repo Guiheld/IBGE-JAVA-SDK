@@ -5,7 +5,7 @@ Todas as mudanças relevantes deste projeto serão documentadas neste arquivo.
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto adota o
 [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
-## [0.2.0] — Não lançado
+## [0.2.1] — Não lançado
 
 ### Adicionado
 - Sub-API de **CNAE** (`ibge.cnae()`, `/api/v2/cnae`) — a Classificação Nacional de Atividades Econômicas,
@@ -46,6 +46,10 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 - Localidades: **recorte por região imediata** — nova fábrica `Escopo.regiaoImediata(int)`, que destrava
   `listarMunicipios`, `listarDistritos` e `listarSubdistritos` sobre `/regioes-imediatas/{id}/...` (as
   três rotas aninhadas de região imediata que faltavam).
+- Agregados: **filtros do catálogo** — `listarAgregados(FiltroAgregados)` restringe o catálogo por
+  `periodo`, `assunto`, `classificacao`, `periodicidade` e/ou `nivel` (parâmetros de query de `/agregados`);
+  `listarAgregados()` sem filtro continua trazendo o catálogo completo. Modelo novo `FiltroAgregados`
+  (imutável e encadeável).
 
 ### Corrigido
 - Localidades: `buscarRegiaoMetropolitana`, `buscarAglomeracaoUrbana` e `buscarRegiaoIntegradaDesenvolvimento`

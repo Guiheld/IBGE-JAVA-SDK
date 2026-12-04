@@ -5,6 +5,7 @@ import com.sun.net.httpserver.HttpServer;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.net.InetSocketAddress;
+import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
@@ -25,10 +26,11 @@ import solutions.held.ibge.suporte.RotaIbge;
 
 /**
  * Testes offline da sub-API de Agregados (SIDRA), com um servidor local devolvendo respostas canônicas do
- * IBGE — cobrindo o catálogo (com o código do agregado coagido de texto para inteiro), os metadados
- * completos (periodicidade, níveis territoriais, variáveis e classificações com exceções de sumarização),
- * os períodos, as localidades por nível (inclusive nível inexistente), a validação local do código do
- * agregado e a tradução do {@code HTTP 500} do IBGE para agregado inexistente.
+ * IBGE — cobrindo o catálogo (com o código do agregado coagido de texto para inteiro), o catálogo filtrado
+ * (parâmetros de query), os metadados completos (periodicidade, níveis territoriais, variáveis e
+ * classificações com exceções de sumarização), os períodos, as localidades por nível (inclusive nível
+ * inexistente), a validação local do código do agregado e a tradução do {@code HTTP 500} do IBGE para
+ * agregado inexistente.
  *
  * @author Guilherme A. Held
  * @since 29/11/2026
@@ -62,6 +64,7 @@ class AgregadosApiTest {
 
     private HttpServer servidor;
     private AgregadosApi api;
+    private volatile URI ultimaUri;
 
     @BeforeEach
     void preparar() throws IOException {
@@ -75,7 +78,7 @@ class AgregadosApiTest {
                 Map.entry("/api/v3/agregados/999999999/metadados", ERRO_500));
 
         this.servidor = HttpServer.create(new InetSocketAddress("localhost", 0), 0);
-        this.servidor.createContext("/", despachar(rotas));
+        this.servidor.createContext("/", this.despachar(rotas));
         this.servidor.start();
         String base = "http://localhost:" + this.servidor.getAddress().getPort();
         IbgeClientConfig config = IbgeClientConfig.builder()
@@ -104,6 +107,46 @@ class AgregadosApiTest {
         Assertions.assertEquals(2, ipca.agregados().size());
         Assertions.assertEquals(1419, ipca.agregados().get(0).id(), "o código textual \"1419\" vira int");
         Assertions.assertTrue(ipca.agregados().get(0).nome().contains("IPCA"));
+        Assertions.assertNull(this.ultimaUri.getRawQuery(), "catálogo sem filtro não gera query string");
+    }
+
+    @Test
+    @CobreRota(RotaIbge.AGREGADOS_FILTROS)
+    @DisplayName("Catálogo filtrado: periodo/assunto/classificacao/periodicidade/nivel vão como query")
+    void listarAgregadosFiltrado() {
+        List<PesquisaAgregados> catalogo = this.api.listarAgregados(FiltroAgregados.criar()
+                .periodo("P5[202001]")
+                .assunto(70)
+                .classificacao(12896)
+                .periodicidade("P5")
+                .nivel("N6"));
+        Assertions.assertEquals(1, catalogo.size(), "o corpo (fixture) é o mesmo; o que muda é a query");
+
+        String query = this.ultimaUri.getRawQuery();
+        Assertions.assertNotNull(query);
+        Assertions.assertTrue(query.contains("periodo=P5%5B202001%5D"), "colchetes do período codificados");
+        Assertions.assertTrue(query.contains("assunto=70"));
+        Assertions.assertTrue(query.contains("classificacao=12896"));
+        Assertions.assertTrue(query.contains("periodicidade=P5"));
+        Assertions.assertTrue(query.contains("nivel=N6"));
+    }
+
+    @Test
+    @DisplayName("Validação do filtro: numéricos positivos e periodicidade/nível alfanuméricos")
+    void validacaoFiltro() {
+        Assertions.assertThrows(
+                IllegalArgumentException.class, () -> FiltroAgregados.criar().assunto(0));
+        Assertions.assertThrows(
+                IllegalArgumentException.class, () -> FiltroAgregados.criar().classificacao(-1));
+        Assertions.assertThrows(
+                IllegalArgumentException.class, () -> FiltroAgregados.criar().periodicidade("P 5"));
+        Assertions.assertThrows(
+                IllegalArgumentException.class, () -> FiltroAgregados.criar().nivel("N6/x"));
+        Assertions.assertThrows(
+                IllegalArgumentException.class, () -> FiltroAgregados.criar().periodo("   "));
+        Assertions.assertThrows(
+                NullPointerException.class, () -> FiltroAgregados.criar().nivel(null));
+        Assertions.assertThrows(NullPointerException.class, () -> this.api.listarAgregados((FiltroAgregados) null));
     }
 
     @Test
@@ -221,8 +264,9 @@ class AgregadosApiTest {
         Assertions.assertTrue(npe.getMessage().contains("nivel"), "a guarda explícita de nulo tem mensagem");
     }
 
-    private static HttpHandler despachar(Map<String, String> rotas) {
+    private HttpHandler despachar(Map<String, String> rotas) {
         return exchange -> {
+            this.ultimaUri = exchange.getRequestURI();
             String corpo = rotas.get(exchange.getRequestURI().getPath());
             if (corpo == null) {
                 exchange.sendResponseHeaders(404, -1);

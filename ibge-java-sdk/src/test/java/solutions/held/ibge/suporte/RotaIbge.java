@@ -126,6 +126,9 @@ public enum RotaIbge {
     /** {@code GET /agregados} — lista o catálogo de agregados, agrupados por pesquisa. */
     AGREGADOS_LISTAR,
 
+    /** {@code GET /agregados?periodo=&assunto=&classificacao=&periodicidade=&nivel=} — catálogo filtrado. */
+    AGREGADOS_FILTROS,
+
     /** {@code GET /agregados/{id}/metadados} — metadados de um agregado. */
     AGREGADOS_METADADOS,
 
