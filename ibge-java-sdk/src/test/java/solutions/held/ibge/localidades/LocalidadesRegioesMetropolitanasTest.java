@@ -18,16 +18,18 @@ import solutions.held.ibge.IbgeClient;
 import solutions.held.ibge.IbgeClientConfig;
 import solutions.held.ibge.model.localidades.AglomeracaoUrbana;
 import solutions.held.ibge.model.localidades.PaisLocalidade;
+import solutions.held.ibge.model.localidades.RegiaoIntegradaDesenvolvimento;
 import solutions.held.ibge.model.localidades.RegiaoMetropolitana;
 import solutions.held.ibge.model.localidades.Uf;
 import solutions.held.ibge.suporte.CobreRota;
 import solutions.held.ibge.suporte.RotaIbge;
 
 /**
- * Testes offline das unidades regionais metropolitanas, aglomerações urbanas e países da
- * {@link LocalidadesApi}, com um servidor local devolvendo respostas canônicas do IBGE — cobrindo a
- * busca por id em array de um elemento, o recorte por UF, as sub-regiões metropolitanas, o município em
- * forma resumida (com e sem UF) e o identificador composto M49/ISO dos países.
+ * Testes offline das unidades regionais metropolitanas, aglomerações urbanas, regiões integradas de
+ * desenvolvimento (RIDEs) e países da {@link LocalidadesApi}, com um servidor local devolvendo respostas
+ * canônicas do IBGE — cobrindo a busca por id em array de um elemento, o recorte por UF, as sub-regiões
+ * metropolitanas, o município em forma resumida (com e sem UF) e o identificador composto M49/ISO dos
+ * países.
  *
  * @author Guilherme A. Held
  * @since 29/11/2026
@@ -49,6 +51,13 @@ class LocalidadesRegioesMetropolitanasTest {
 
     private static final String AGL_FRANCA = "{\"id\":\"00301\",\"nome\":\"Aglomeração Urbana de Franca\","
             + "\"municipios\":[{\"id\":3516200,\"nome\":\"Franca\",\"UF\":" + ESTADO_SP + "}]}";
+
+    private static final String RIDE_DF = "{\"id\":\"07801\","
+            + "\"nome\":\"Região Integrada de Desenvolvimento do Distrito Federal e Entorno\",\"municipios\":["
+            + "{\"id\":5300108,\"nome\":\"Brasília\",\"UF\":{\"id\":53,\"sigla\":\"DF\",\"nome\":\"Distrito Federal\","
+            + "\"regiao\":{\"id\":5,\"sigla\":\"CO\",\"nome\":\"Centro-Oeste\"}}},"
+            + "{\"id\":5200258,\"nome\":\"Águas Lindas de Goiás\",\"UF\":{\"id\":52,\"sigla\":\"GO\",\"nome\":\"Goiás\","
+            + "\"regiao\":{\"id\":5,\"sigla\":\"CO\",\"nome\":\"Centro-Oeste\"}}}]}";
 
     private static final String PAIS_BRASIL = "{\"id\":{\"M49\":76,\"ISO-ALPHA-2\":\"BR\",\"ISO-ALPHA-3\":\"BRA\"},"
             + "\"nome\":\"Brasil\",\"regiao-intermediaria\":{\"id\":{\"M49\":5},\"nome\":\"América do sul\"},"
@@ -73,6 +82,9 @@ class LocalidadesRegioesMetropolitanasTest {
                 Map.entry("/api/v1/localidades/aglomeracoes-urbanas", "[" + AGL_FRANCA + "]"),
                 Map.entry("/api/v1/localidades/aglomeracoes-urbanas/00301", "[" + AGL_FRANCA + "]"),
                 Map.entry("/api/v1/localidades/aglomeracoes-urbanas/99999", VAZIO),
+                Map.entry("/api/v1/localidades/regioes-integradas-de-desenvolvimento", "[" + RIDE_DF + "]"),
+                Map.entry("/api/v1/localidades/regioes-integradas-de-desenvolvimento/07801", "[" + RIDE_DF + "]"),
+                Map.entry("/api/v1/localidades/regioes-integradas-de-desenvolvimento/99999", VAZIO),
                 Map.entry("/api/v1/localidades/paises", "[" + PAIS_AFEGANISTAO + "," + PAIS_BRASIL + "]"),
                 Map.entry("/api/v1/localidades/paises/76", "[" + PAIS_BRASIL + "]"),
                 Map.entry("/api/v1/localidades/paises/999", VAZIO));
@@ -155,6 +167,30 @@ class LocalidadesRegioesMetropolitanasTest {
         Assertions.assertTrue(this.api.buscarAglomeracaoUrbana("00301").isPresent());
         Assertions.assertTrue(this.api.buscarAglomeracaoUrbana("99999").isEmpty());
         Assertions.assertTrue(this.api.buscarAglomeracaoUrbana(" ").isEmpty());
+    }
+
+    @Test
+    @CobreRota(RotaIbge.RIDE_LISTAR)
+    @DisplayName("Lista RIDEs (municípios de UFs distintas, cada um com a sua UF)")
+    void listarRegioesIntegradas() {
+        List<RegiaoIntegradaDesenvolvimento> rides = this.api.listarRegioesIntegradasDesenvolvimento();
+        Assertions.assertEquals(1, rides.size());
+        RegiaoIntegradaDesenvolvimento df = rides.get(0);
+        Assertions.assertEquals("07801", df.id());
+        Assertions.assertEquals(2, df.municipios().size());
+        Assertions.assertEquals("DF", df.municipios().get(0).uf().sigla());
+        Assertions.assertEquals("GO", df.municipios().get(1).uf().sigla());
+    }
+
+    @Test
+    @CobreRota(RotaIbge.RIDE_BUSCAR)
+    @DisplayName("Busca RIDE por id (array de um), inexistente e id em branco")
+    void buscarRegiaoIntegrada() {
+        Assertions.assertTrue(
+                this.api.buscarRegiaoIntegradaDesenvolvimento("07801").isPresent());
+        Assertions.assertTrue(
+                this.api.buscarRegiaoIntegradaDesenvolvimento("99999").isEmpty());
+        Assertions.assertTrue(this.api.buscarRegiaoIntegradaDesenvolvimento(" ").isEmpty());
     }
 
     @Test

@@ -18,6 +18,11 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
   ancestrais; a subclasse é o único nível com `atividades`). Um identificador inexistente devolve
   `Optional` vazio (`200 []`, não `404`); os ids são validados como alfanuméricos antes de irem ao caminho,
   barrando injeção.
+- Localidades: recurso **Regiões Integradas de Desenvolvimento (RIDE)** (`/regioes-integradas-de-desenvolvimento`)
+  — `listarRegioesIntegradasDesenvolvimento()` e `buscarRegiaoIntegradaDesenvolvimento(String)`. Modelo novo
+  `RegiaoIntegradaDesenvolvimento` (identificador textual com zeros à esquerda + municípios, cada um com a sua
+  UF, como nas aglomerações urbanas). É o recurso dedicado às RIDEs; as mesmas unidades também constam, de
+  forma agregada, em `/regioes-metropolitanas`.
 
 ## [0.1.0] — 2026-12-03
 

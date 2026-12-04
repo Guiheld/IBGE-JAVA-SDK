@@ -60,6 +60,7 @@ ibge.localidades().listarRegioesImediatas(Escopo.regiaoIntermediaria(3301)); // 
 ibge.localidades().buscarRegiaoMetropolitana("00101");            // Optional<RegiaoMetropolitana> (id String, com zeros à esquerda)
 ibge.localidades().listarRegioesMetropolitanas(Escopo.uf(Uf.SP)); // RMs de São Paulo
 ibge.localidades().listarAglomeracoesUrbanas();
+ibge.localidades().listarRegioesIntegradasDesenvolvimento();      // RIDEs (DF e Entorno, Grande Teresina, …)
 ibge.localidades().buscarPais(76);                                // Optional<PaisLocalidade> (Brasil, pelo código M49)
 
 // Projeção nivelada (view=nivelado): mapa plano por item, com ordenação server-side opcional
