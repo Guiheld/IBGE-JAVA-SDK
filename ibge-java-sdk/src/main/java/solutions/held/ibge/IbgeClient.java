@@ -5,14 +5,15 @@ import solutions.held.ibge.cnae.CnaeApi;
 import solutions.held.ibge.internal.HttpTransport;
 import solutions.held.ibge.localidades.LocalidadesApi;
 import solutions.held.ibge.nomes.NomesApi;
+import solutions.held.ibge.pesquisas.PesquisasApi;
 
 /**
  * Ponto de entrada da SDK de dados públicos do IBGE.
  *
  * <p>
  *     Reúne as sub-APIs do IBGE — Localidades ({@link #localidades()}), Agregados/SIDRA
- *     ({@link #agregados()}), Nomes ({@link #nomes()}) e CNAE ({@link #cnae()}) — e será ampliada a cada
- *     etapa. É imutável e segura para uso concorrente,
+ *     ({@link #agregados()}), Nomes ({@link #nomes()}), CNAE ({@link #cnae()}) e Pesquisas
+ *     ({@link #pesquisas()}) — e será ampliada a cada etapa. É imutável e segura para uso concorrente,
  *     compartilhando internamente um único transporte HTTP (e, com ele, um único limitador de vazão por
  *     host). Crie com {@link #criar()} para usar a configuração padrão ou com
  *     {@link #comConfig(IbgeClientConfig)} para personalizá-la.
@@ -34,6 +35,7 @@ public final class IbgeClient {
     private final AgregadosApi agregados;
     private final NomesApi nomes;
     private final CnaeApi cnae;
+    private final PesquisasApi pesquisas;
 
     private IbgeClient(IbgeClientConfig config) {
         this.config = config;
@@ -42,6 +44,7 @@ public final class IbgeClient {
         this.agregados = new AgregadosApi(transporte, config.urlBase());
         this.nomes = new NomesApi(transporte, config.urlBase());
         this.cnae = new CnaeApi(transporte, config.urlBase());
+        this.pesquisas = new PesquisasApi(transporte, config.urlBase());
     }
 
     /**
@@ -103,6 +106,16 @@ public final class IbgeClient {
      */
     public CnaeApi cnae() {
         return this.cnae;
+    }
+
+    /**
+     * Devolve a sub-API de Pesquisas: catálogo, períodos, indicadores e resultados.
+     *
+     * @return a sub-API de Pesquisas
+     * @since 04/12/2026
+     */
+    public PesquisasApi pesquisas() {
+        return this.pesquisas;
     }
 
     /**
