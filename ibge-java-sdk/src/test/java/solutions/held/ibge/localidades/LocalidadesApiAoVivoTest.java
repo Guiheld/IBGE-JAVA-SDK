@@ -102,6 +102,17 @@ class LocalidadesApiAoVivoTest {
 
     @Test
     @RequerIbge
+    @CobreRota(RotaIbge.MESORREGIOES_POR_ESCOPO)
+    @DisplayName("Lista mesorregiões por recorte (UF e região)")
+    void listarMesorregioesPorEscopo() {
+        List<Mesorregiao> doRio = this.api.listarMesorregioes(Escopo.uf(Uf.RJ));
+        Assertions.assertFalse(doRio.isEmpty());
+        Assertions.assertTrue(doRio.stream().allMatch(m -> "RJ".equals(m.uf().sigla())));
+        Assertions.assertFalse(this.api.listarMesorregioes(Escopo.regiao(3)).isEmpty());
+    }
+
+    @Test
+    @RequerIbge
     @CobreRota(RotaIbge.MICRORREGIOES_LISTAR)
     @DisplayName("Lista microrregiões com aninhamento completo")
     void listarMicrorregioes() {
@@ -119,5 +130,21 @@ class LocalidadesApiAoVivoTest {
     void buscarMicrorregiao() {
         int id = this.api.listarMicrorregioes().get(0).id();
         Assertions.assertTrue(this.api.buscarMicrorregiao(id).isPresent());
+    }
+
+    @Test
+    @RequerIbge
+    @CobreRota(RotaIbge.MICRORREGIOES_POR_ESCOPO)
+    @DisplayName("Lista microrregiões por recorte (UF e mesorregião)")
+    void listarMicrorregioesPorEscopo() {
+        List<Microrregiao> doRio = this.api.listarMicrorregioes(Escopo.uf(Uf.RJ));
+        Assertions.assertFalse(doRio.isEmpty());
+        Assertions.assertTrue(
+                doRio.stream().allMatch(m -> "RJ".equals(m.mesorregiao().uf().sigla())));
+
+        int meso = doRio.get(0).mesorregiao().id();
+        List<Microrregiao> daMeso = this.api.listarMicrorregioes(Escopo.mesorregiao(meso));
+        Assertions.assertFalse(daMeso.isEmpty());
+        Assertions.assertTrue(daMeso.stream().allMatch(m -> m.mesorregiao().id() == meso));
     }
 }

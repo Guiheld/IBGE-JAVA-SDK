@@ -45,6 +45,8 @@ ibge.localidades().buscarEstadoPorSigla("sp");   // idem, pela sigla
 // Mesorregiões e microrregiões (com a UF e a região aninhadas)
 ibge.localidades().listarMesorregioes();
 ibge.localidades().buscarMicrorregiao(33018);    // Optional<Microrregiao>
+ibge.localidades().listarMesorregioes(Escopo.uf(Uf.RJ));          // mesorregiões do RJ (por recorte)
+ibge.localidades().listarMicrorregioes(Escopo.mesorregiao(3303)); // microrregiões de uma mesorregião
 
 // Municípios, distritos e subdistritos — por id ou por recorte territorial (Escopo)
 ibge.localidades().buscarMunicipio(3550308L);         // Optional<Municipio> (São Paulo)

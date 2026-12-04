@@ -23,6 +23,10 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
   `RegiaoIntegradaDesenvolvimento` (identificador textual com zeros à esquerda + municípios, cada um com a sua
   UF, como nas aglomerações urbanas). É o recurso dedicado às RIDEs; as mesmas unidades também constam, de
   forma agregada, em `/regioes-metropolitanas`.
+- Localidades: **mesorregiões e microrregiões por recorte territorial** — `listarMesorregioes(Escopo)` e
+  `listarMicrorregioes(Escopo)`, completando as rotas aninhadas que a API oferece (mesorregiões por região e
+  por UF; microrregiões por região, por UF e por mesorregião). O `Escopo.mesorregiao(int)` passa a valer
+  também como pai de microrregiões.
 
 ## [0.1.0] — 2026-12-03
 
