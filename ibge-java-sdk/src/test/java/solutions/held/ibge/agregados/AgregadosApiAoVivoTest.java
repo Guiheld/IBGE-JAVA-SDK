@@ -47,6 +47,18 @@ class AgregadosApiAoVivoTest {
 
     @Test
     @RequerIbge
+    @CobreRota(RotaIbge.AGREGADOS_FILTROS)
+    @DisplayName("Catálogo filtrado ao vivo: por assunto devolve menos pesquisas que o completo")
+    void catalogoFiltrado() {
+        int completo = this.api.listarAgregados().size();
+        List<PesquisaAgregados> filtrado =
+                this.api.listarAgregados(FiltroAgregados.criar().assunto(70));
+        Assertions.assertFalse(filtrado.isEmpty(), "o assunto 70 (abate de animais) tem agregados");
+        Assertions.assertTrue(filtrado.size() < completo, "o filtro reduz o catálogo completo");
+    }
+
+    @Test
+    @RequerIbge
     @CobreRota(RotaIbge.AGREGADOS_METADADOS)
     @DisplayName("Metadados ao vivo do IPCA 1419: periodicidade, variáveis, classificações e níveis")
     void metadados() {

@@ -71,7 +71,34 @@ public final class AgregadosApi {
      * @since 29/11/2026
      */
     public List<PesquisaAgregados> listarAgregados() {
-        return this.transporte.obterLista(this.urlBase + CAMINHO, PesquisaAgregados.class);
+        return this.listarAgregados(FiltroAgregados.criar());
+    }
+
+    /**
+     * Lista o catálogo de agregados restrito pelo {@link FiltroAgregados filtro} informado (período,
+     * assunto, classificação, periodicidade e/ou nível geográfico).
+     *
+     * <p>Os filtros são aplicados pelo IBGE como parâmetros de query de {@code /agregados}; um filtro vazio
+     * ({@link FiltroAgregados#criar()}) devolve o catálogo completo, como {@link #listarAgregados()}.</p>
+     *
+     * @param filtro filtro do catálogo (nunca nulo; use {@link FiltroAgregados#criar()} para não filtrar)
+     * @return a lista imutável de pesquisas do recorte, cada uma com seus agregados
+     * @throws NullPointerException quando {@code filtro} é nulo
+     * @since 04/12/2026
+     */
+    public List<PesquisaAgregados> listarAgregados(FiltroAgregados filtro) {
+        Objects.requireNonNull(filtro, "filtro não pode ser nulo.");
+        QueryParams parametros = new QueryParams()
+                .adicionar("periodo", filtro.periodo())
+                .adicionar("assunto", filtro.assunto())
+                .adicionar("classificacao", filtro.classificacao())
+                .adicionar("periodicidade", filtro.periodicidade())
+                .adicionar("nivel", filtro.nivel());
+        StringBuilder url = new StringBuilder(this.urlBase).append(CAMINHO);
+        if (!parametros.vazio()) {
+            url.append('?').append(parametros.paraQueryString());
+        }
+        return this.transporte.obterLista(url.toString(), PesquisaAgregados.class);
     }
 
     /**

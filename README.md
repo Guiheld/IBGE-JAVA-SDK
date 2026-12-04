@@ -77,6 +77,7 @@ Agregados (SIDRA) — a estrutura dos agregados estatísticos:
 
 ```java
 ibge.agregados().listarAgregados();                   // catálogo de agregados, agrupados por pesquisa
+ibge.agregados().listarAgregados(FiltroAgregados.criar().periodicidade("P5").nivel("N6")); // catálogo filtrado
 ibge.agregados().buscarMetadados(1419);               // Optional<MetadadosAgregado>: variáveis, classificações, níveis
 ibge.agregados().listarPeriodos(1419);                // períodos de referência (ex.: "201201")
 ibge.agregados().listarLocalidades(1419, "N3");       // localidades por nível (N1 Brasil, N3 UF, N6 município)
