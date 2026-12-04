@@ -261,6 +261,39 @@ public final class ConsultaDados {
     }
 
     /**
+     * Acrescenta localidades de um nível recortadas pelo <strong>contexto</strong> de um nível superior — por
+     * exemplo, {@code localidadesNoContexto("N6", "N3", 35)} traz os municípios (N6) do estado de São Paulo
+     * (N3 35), e {@code localidadesNoContexto("N6", "N3", 33, 35)} os de mais de uma UF.
+     *
+     * <p>Corresponde à sintaxe {@code N6[N3[33,35]]} do SIDRA. Para combinar contextos de níveis diferentes —
+     * por exemplo, municípios de uma UF <em>e</em> de uma grande região — encadeie a chamada: a SDK junta os
+     * recortes com {@code |}, que o IBGE trata como união, equivalente à forma {@code N6[N3[35],N2[1]]}.</p>
+     *
+     * @param nivelAlvo nível das localidades desejadas (por exemplo, {@code "N6"} para municípios)
+     * @param nivelContexto nível superior que delimita o contexto (por exemplo, {@code "N3"} para UF)
+     * @param codigosContexto códigos das localidades do nível de contexto (ao menos um; por exemplo,
+     *     {@code 35})
+     * @return uma nova consulta com o recorte contextual acrescentado
+     * @throws IllegalArgumentException quando algum nível não é alfanumérico, {@code codigosContexto} é vazio
+     *     ou algum código não é positivo
+     * @since 04/12/2026
+     */
+    public ConsultaDados localidadesNoContexto(String nivelAlvo, String nivelContexto, int... codigosContexto) {
+        exigirNivel(nivelAlvo);
+        exigirNivel(nivelContexto);
+        if (codigosContexto.length == 0) {
+            throw new IllegalArgumentException(
+                    "informe ao menos um código do nível de contexto (" + nivelContexto + ").");
+        }
+        List<String> lista = new ArrayList<>();
+        for (int codigo : codigosContexto) {
+            exigirPositivo(codigo, "código de localidade");
+            lista.add(String.valueOf(codigo));
+        }
+        return comLocalidade(nivelAlvo.strip() + "[" + nivelContexto.strip() + "[" + String.join(",", lista) + "]]");
+    }
+
+    /**
      * Acrescenta um recorte por classificação. Sem categorias, usa todas ({@code [all]}).
      *
      * @param classificacao código da classificação (por exemplo, {@code 315})

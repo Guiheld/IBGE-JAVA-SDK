@@ -6,7 +6,8 @@ package solutions.held.ibge.model.agregados;
  * @param id código numérico da categoria
  * @param nome nome da categoria
  * @param unidade unidade de medida da categoria; frequentemente nula
- * @param nivel nível hierárquico da categoria dentro da classificação ({@code -1} para o nível-raiz)
+ * @param nivel nível hierárquico da categoria dentro da classificação: a raiz é {@code 0} e cresce a cada
+ *     nível descendente; {@code -1} indica classificação plana (sem hierarquia)
  * @author Guilherme A. Held
  * @since 29/11/2026
  */

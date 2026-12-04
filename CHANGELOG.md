@@ -5,7 +5,7 @@ Todas as mudanças relevantes deste projeto serão documentadas neste arquivo.
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto adota o
 [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
-## [0.2.1] — Não lançado
+## [0.2.0] — Não lançado
 
 ### Adicionado
 - Sub-API de **CNAE** (`ibge.cnae()`, `/api/v2/cnae`) — a Classificação Nacional de Atividades Econômicas,
@@ -59,12 +59,21 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 - Agregados: **variáveis padrão (`allxp`)** — `ConsultaDados.variaveisPadrao()` consulta apenas as variáveis
   padrão do agregado, sem as variáveis percentuais geradas automaticamente pela API (o `allxp` do SIDRA).
   Sem a chamada, o default segue `all` (que inclui as percentuais).
+- Agregados: **localidades por contexto** — `ConsultaDados.localidadesNoContexto(nivelAlvo, nivelContexto,
+  int... códigos)` recorta um nível pelo contexto de um nível superior (a sintaxe `N6[N3[33,35]]` do SIDRA —
+  por exemplo, os municípios de uma ou mais UFs). Contextos de níveis diferentes compõem-se encadeando a
+  chamada: a SDK os junta com `|`, equivalente à forma `N6[N3[35],N2[1]]`.
 
 ### Corrigido
 - Localidades: `buscarRegiaoMetropolitana`, `buscarAglomeracaoUrbana` e `buscarRegiaoIntegradaDesenvolvimento`
   passam a validar que o `id` é numérico (dígitos, com zeros à esquerda) antes de montar o caminho — um `id`
   não numérico agora devolve `Optional` vazio em vez de ir cru à URL. Barra injeção de caminho e evita um
   erro não tratado de URI malformada, alinhando-se à ADR 0001 §8 (e ao que `buscarEstadoPorSigla` já fazia).
+- Agregados: Javadoc de `Categoria.nivel` — a raiz da classificação é `0` (crescendo a cada nível
+  descendente), não `-1`; o `-1` ocorre quando a classificação é plana (sem hierarquia).
+- Agregados: documentado o limite do IBGE de **100.000 valores por consulta** de dados
+  (`listarObservacoes`/`obterDadosFlat`); acima disso o SIDRA responde o `HTTP 500` genérico (propagado como
+  `IbgeServerException`), sem mensagem específica.
 
 ## [0.1.0] — 2026-12-03
 
