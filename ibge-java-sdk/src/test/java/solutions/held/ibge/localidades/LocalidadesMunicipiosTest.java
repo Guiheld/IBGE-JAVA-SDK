@@ -63,7 +63,11 @@ class LocalidadesMunicipiosTest {
                 Map.entry("/api/v1/localidades/municipios/3550308/distritos", "[" + DISTRITO_SINGULAR + "]"),
                 Map.entry("/api/v1/localidades/subdistritos", "[" + SUBDISTRITO_SINGULAR + "]"),
                 Map.entry("/api/v1/localidades/subdistritos/35503080500", "[" + SUBDISTRITO_SINGULAR + "]"),
-                Map.entry("/api/v1/localidades/distritos/355030801/subdistritos", "[" + SUBDISTRITO_SINGULAR + "]"));
+                Map.entry("/api/v1/localidades/distritos/355030801/subdistritos", "[" + SUBDISTRITO_SINGULAR + "]"),
+                Map.entry("/api/v1/localidades/regioes-imediatas/350001/municipios", "[" + MUNICIPIO_SP + "]"),
+                Map.entry("/api/v1/localidades/regioes-imediatas/350001/distritos", "[" + DISTRITO_SINGULAR + "]"),
+                Map.entry(
+                        "/api/v1/localidades/regioes-imediatas/350001/subdistritos", "[" + SUBDISTRITO_SINGULAR + "]"));
 
         this.servidor = HttpServer.create(new InetSocketAddress("localhost", 0), 0);
         this.servidor.createContext("/", despachar(rotas));
@@ -176,6 +180,16 @@ class LocalidadesMunicipiosTest {
     void listarSubdistritosPorEscopo() {
         List<Subdistrito> subdistritos = this.api.listarSubdistritos(Escopo.distrito(355030801L));
         Assertions.assertEquals(1, subdistritos.size());
+    }
+
+    @Test
+    @CobreRota({RotaIbge.MUNICIPIOS_POR_ESCOPO, RotaIbge.DISTRITOS_POR_ESCOPO, RotaIbge.SUBDISTRITOS_POR_ESCOPO})
+    @DisplayName("Lista municípios, distritos e subdistritos por recorte (região imediata)")
+    void listarPorRegiaoImediata() {
+        Escopo imediata = Escopo.regiaoImediata(350001);
+        Assertions.assertEquals(1, this.api.listarMunicipios(imediata).size());
+        Assertions.assertEquals(1, this.api.listarDistritos(imediata).size());
+        Assertions.assertEquals(1, this.api.listarSubdistritos(imediata).size());
     }
 
     private static HttpHandler despachar(Map<String, String> rotas) {

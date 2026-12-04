@@ -22,7 +22,7 @@ import solutions.held.ibge.model.localidades.Uf;
  *     microrregiões aceitam também mesorregião; municípios aceitam de região a
  *     microrregião; distritos aceitam também município; subdistritos aceitam também distrito. Na
  *     divisão regional de 2017 (Região &gt; UF &gt; Região intermediária &gt; Região imediata): regiões
- *     intermediárias aceitam região e UF; regiões imediatas aceitam também região intermediária. As
+ *     intermediárias aceitam região e UF; regiões imediatas aceitam também região intermediária. Municípios, distritos e subdistritos também aceitam o recorte por região imediata. As
  *     unidades regionais metropolitanas aceitam o recorte por UF. Um recorte sem dados devolve lista
  *     vazia, sem erro; um recorte-pai inválido para o filho é recusado pelo IBGE com {@code HTTP 404},
  *     traduzido para a exceção de cliente correspondente.
@@ -144,5 +144,16 @@ public final class Escopo {
      */
     public static Escopo regiaoIntermediaria(int id) {
         return new Escopo("/regioes-intermediarias/" + id);
+    }
+
+    /**
+     * Recorta por região imediata (válido para municípios, distritos e subdistritos).
+     *
+     * @param id código da região imediata (seis dígitos, por exemplo {@code 310055})
+     * @return o recorte correspondente
+     * @since 04/12/2026
+     */
+    public static Escopo regiaoImediata(int id) {
+        return new Escopo("/regioes-imediatas/" + id);
     }
 }

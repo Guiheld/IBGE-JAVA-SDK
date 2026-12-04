@@ -83,4 +83,17 @@ class LocalidadesMunicipiosAoVivoTest {
 
         Assertions.assertFalse(this.api.listarSubdistritos().isEmpty());
     }
+
+    @Test
+    @RequerIbge
+    @CobreRota({RotaIbge.MUNICIPIOS_POR_ESCOPO, RotaIbge.DISTRITOS_POR_ESCOPO})
+    @DisplayName("Municípios e distritos por recorte (região imediata)")
+    void porRegiaoImediata() {
+        Escopo imediata = Escopo.regiaoImediata(310055);
+        List<Municipio> municipios = this.api.listarMunicipios(imediata);
+        Assertions.assertFalse(municipios.isEmpty());
+        Assertions.assertTrue(
+                municipios.stream().allMatch(m -> m.regiaoImediata().id() == 310055));
+        Assertions.assertFalse(this.api.listarDistritos(imediata).isEmpty());
+    }
 }

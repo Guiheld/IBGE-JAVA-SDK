@@ -53,6 +53,7 @@ ibge.localidades().listarMicrorregioes(Escopo.mesorregiao(3303)); // microrregi�
 ibge.localidades().buscarMunicipio(3550308L);         // Optional<Municipio> (São Paulo)
 ibge.localidades().listarMunicipios(Escopo.uf(Uf.RR)); // municípios de Roraima
 ibge.localidades().listarDistritos(Escopo.municipio(3550308L));
+ibge.localidades().listarMunicipios(Escopo.regiaoImediata(310055)); // municípios de uma região imediata
 
 // Divisão regional de 2017 — regiões intermediárias e imediatas
 ibge.localidades().buscarRegiaoIntermediaria(3301);                        // Optional<RegiaoIntermediaria>
