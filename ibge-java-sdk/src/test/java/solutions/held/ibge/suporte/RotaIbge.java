@@ -96,6 +96,12 @@ public enum RotaIbge {
     /** {@code GET /localidades/aglomeracoes-urbanas/{id}} — busca uma aglomeração urbana. */
     AGLOMERACOES_URBANAS_BUSCAR,
 
+    /** {@code GET /localidades/regioes-integradas-de-desenvolvimento} — lista as RIDEs. */
+    RIDE_LISTAR,
+
+    /** {@code GET /localidades/regioes-integradas-de-desenvolvimento/{id}} — busca uma RIDE. */
+    RIDE_BUSCAR,
+
     /** {@code GET /localidades/paises} — lista os países. */
     PAISES_LISTAR,
 

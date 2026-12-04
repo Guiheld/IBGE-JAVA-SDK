@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test;
 import solutions.held.ibge.IbgeClient;
 import solutions.held.ibge.model.localidades.AglomeracaoUrbana;
 import solutions.held.ibge.model.localidades.PaisLocalidade;
+import solutions.held.ibge.model.localidades.RegiaoIntegradaDesenvolvimento;
 import solutions.held.ibge.model.localidades.RegiaoMetropolitana;
 import solutions.held.ibge.model.localidades.Uf;
 import solutions.held.ibge.suporte.CobreRota;
@@ -16,8 +17,8 @@ import solutions.held.ibge.suporte.RotaIbge;
 
 /**
  * Testes contra os endpoints <strong>reais</strong> das unidades regionais metropolitanas, aglomerações
- * urbanas e países do IBGE. Usa dados estáveis (RM de Porto Velho {@code "00101"}, Brasil M49 76) e
- * asserções de forma nas listas completas.
+ * urbanas, regiões integradas de desenvolvimento (RIDEs) e países do IBGE. Usa dados estáveis (RM de
+ * Porto Velho {@code "00101"}, Brasil M49 76) e asserções de forma nas listas completas.
  *
  * @author Guilherme A. Held
  * @since 29/11/2026
@@ -69,6 +70,23 @@ class LocalidadesRegioesMetropolitanasAoVivoTest {
         Assertions.assertFalse(encontrada.municipios().isEmpty());
         Assertions.assertNotNull(encontrada.municipios().get(0).uf(), "município de aglomeração traz a UF");
         Assertions.assertTrue(this.api.buscarAglomeracaoUrbana("99999").isEmpty());
+    }
+
+    @Test
+    @RequerIbge
+    @CobreRota({RotaIbge.RIDE_LISTAR, RotaIbge.RIDE_BUSCAR})
+    @DisplayName("RIDEs: lista completa e busca por id com municípios (cada um com a sua UF)")
+    void regioesIntegradasDesenvolvimento() {
+        List<RegiaoIntegradaDesenvolvimento> todas = this.api.listarRegioesIntegradasDesenvolvimento();
+        Assertions.assertFalse(todas.isEmpty());
+
+        String id = todas.get(0).id();
+        RegiaoIntegradaDesenvolvimento encontrada =
+                this.api.buscarRegiaoIntegradaDesenvolvimento(id).orElseThrow();
+        Assertions.assertFalse(encontrada.municipios().isEmpty());
+        Assertions.assertNotNull(encontrada.municipios().get(0).uf(), "município de RIDE traz a UF");
+        Assertions.assertTrue(
+                this.api.buscarRegiaoIntegradaDesenvolvimento("99999").isEmpty());
     }
 
     @Test

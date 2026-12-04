@@ -17,6 +17,7 @@ import solutions.held.ibge.model.localidades.Municipio;
 import solutions.held.ibge.model.localidades.PaisLocalidade;
 import solutions.held.ibge.model.localidades.Regiao;
 import solutions.held.ibge.model.localidades.RegiaoImediata;
+import solutions.held.ibge.model.localidades.RegiaoIntegradaDesenvolvimento;
 import solutions.held.ibge.model.localidades.RegiaoIntermediaria;
 import solutions.held.ibge.model.localidades.RegiaoMetropolitana;
 import solutions.held.ibge.model.localidades.Subdistrito;
@@ -449,6 +450,44 @@ public final class LocalidadesApi {
         }
         return this.transporte.obterUnico(
                 this.urlBase + CAMINHO + "/aglomeracoes-urbanas/" + normalizado, AglomeracaoUrbana.class);
+    }
+
+    /**
+     * Lista todas as regiões integradas de desenvolvimento (RIDEs) do Brasil.
+     *
+     * <p>As RIDEs reúnem municípios de mais de uma unidade da federação sob uma região administrativa
+     * criada por lei federal; por isso, como nas aglomerações urbanas, cada {@link
+     * solutions.held.ibge.model.localidades.MunicipioResumo município} da lista traz a sua própria UF.
+     * Este é o recurso dedicado às RIDEs; as mesmas unidades também constam, de forma agregada, em
+     * {@link #listarRegioesMetropolitanas()}.</p>
+     *
+     * @return a lista imutável de regiões integradas de desenvolvimento
+     * @since 04/12/2026
+     */
+    public List<RegiaoIntegradaDesenvolvimento> listarRegioesIntegradasDesenvolvimento() {
+        return this.transporte.obterLista(
+                this.urlBase + CAMINHO + "/regioes-integradas-de-desenvolvimento",
+                RegiaoIntegradaDesenvolvimento.class);
+    }
+
+    /**
+     * Busca uma região integrada de desenvolvimento pelo identificador do IBGE.
+     *
+     * @param id código da RIDE (cadeia de dígitos com zeros à esquerda, por exemplo {@code "07801"})
+     * @return a região integrada de desenvolvimento, ou vazio quando não encontrada ou quando o
+     *     identificador é em branco
+     * @throws NullPointerException quando {@code id} é nulo
+     * @since 04/12/2026
+     */
+    public Optional<RegiaoIntegradaDesenvolvimento> buscarRegiaoIntegradaDesenvolvimento(String id) {
+        Objects.requireNonNull(id, "id não pode ser nulo.");
+        String normalizado = id.strip();
+        if (normalizado.isEmpty()) {
+            return Optional.empty();
+        }
+        return this.transporte.obterUnico(
+                this.urlBase + CAMINHO + "/regioes-integradas-de-desenvolvimento/" + normalizado,
+                RegiaoIntegradaDesenvolvimento.class);
     }
 
     /**
