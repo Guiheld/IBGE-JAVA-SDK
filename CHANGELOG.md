@@ -7,7 +7,17 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 
 ## [0.2.0] — Não lançado
 
-_Em desenvolvimento (2º ciclo: Pesquisas, Metadados, CNAE)._
+### Adicionado
+- Sub-API de **CNAE** (`ibge.cnae()`, `/api/v2/cnae`) — a Classificação Nacional de Atividades Econômicas,
+  em toda a hierarquia de cinco níveis (seção → divisão → grupo → classe → subclasse). Por nível: listar o
+  nível inteiro (`listarSecoes`, `listarDivisoes`, …), buscar por identificador (`buscarClasse`, …) e
+  navegar de um ancestral para os seus descendentes — adjacentes (`listarDivisoesDaSecao`,
+  `listarSubclassesDaClasse`, …) ou com salto de nível (`listarSubclassesDaSecao`,
+  `listarSubclassesDoGrupo`, …). Modelos novos
+  em `model.cnae`: `Secao`, `Divisao`, `Grupo`, `Classe`, `Subclasse` (cada um embute a cadeia de
+  ancestrais; a subclasse é o único nível com `atividades`). Um identificador inexistente devolve
+  `Optional` vazio (`200 []`, não `404`); os ids são validados como alfanuméricos antes de irem ao caminho,
+  barrando injeção.
 
 ## [0.1.0] — 2026-12-03
 

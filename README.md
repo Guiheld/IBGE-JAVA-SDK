@@ -9,10 +9,10 @@ SDK Java 17 para as **APIs de dados públicas do IBGE** (`servicodados.ibge.gov.
 autenticação, com modelos imutáveis, enums tipados e transporte resiliente (retry, backoff e
 limitação de vazão). Dependência única em tempo de execução: Jackson.
 
-> **Status:** em desenvolvimento (`0.1.0`). O primeiro ciclo cobre a fundação + **Localidades**,
-> **Agregados/SIDRA** e **Nomes**; as demais sub-APIs do IBGE entram em ciclos seguintes. Enquanto
-> o conjunto não fecha, os artefatos saem apenas no **GitHub Packages** — o Maven Central é o marco
-> do `1.0.0`.
+> **Status:** `0.1.0` lançado (GitHub Packages e Maven Central). O 1º ciclo cobriu a fundação +
+> **Localidades**, **Agregados/SIDRA** e **Nomes**, com o **starter Spring Boot**; o 2º ciclo, em
+> andamento, adiciona **CNAE**, **Pesquisas** e **Metadados**. O `1.0.0` fecha quando todas as sub-APIs
+> do IBGE estiverem cobertas.
 
 ## Módulos
 
@@ -93,9 +93,18 @@ ibge.nomes().listarRanking();                           // os 20 nomes mais freq
 ibge.nomes().listarRanking(Decada.DE_1990, ConsultaNomes.criar().naUf(Uf.RJ).comSexo(Sexo.FEMININO)); // ranking recortado
 ```
 
+CNAE (Classificação Nacional de Atividades Econômicas) — hierarquia de cinco níveis:
+
+```java
+ibge.cnae().listarSecoes();                    // as seções (nível de topo)
+ibge.cnae().buscarClasse("01113");             // Optional<Classe> (cultivo de cereais), com a cadeia até a seção
+ibge.cnae().listarSubclassesDaClasse("01113"); // navegação pai→filho
+ibge.cnae().buscarSubclasse("0111301");        // subclasse (cultivo de arroz), com suas atividades
+```
+
 As buscas por identificador devolvem `Optional`; as listagens, `List` imutável e nunca nula. Em
-Localidades, o IBGE responde `HTTP 200` com `[]` (não `404`) para identificadores inexistentes — a SDK
-traduz isso para um `Optional` vazio. Já em Agregados, um agregado inexistente provoca um `HTTP 500`
+Localidades e em CNAE, o IBGE responde `HTTP 200` com `[]` (não `404`) para identificadores inexistentes —
+a SDK traduz isso para um `Optional` vazio. Já em Agregados, um agregado inexistente provoca um `HTTP 500`
 determinístico (propagado como `IbgeServerException`); por isso a SDK valida localmente que o código do
 agregado é positivo. Para personalizar tempos limite, vazão ou o `HttpClient`, use
 `IbgeClient.comConfig(IbgeClientConfig.builder()...build())`.
