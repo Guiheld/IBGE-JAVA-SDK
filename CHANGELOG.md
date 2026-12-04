@@ -32,6 +32,20 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
   alfanuméricos ao caminho. O ranking só vale para indicadores numéricos ou monetários (classes `N`/`$`);
   para os demais o IBGE responde `HTTP 500`. `UnidadeIndicador` ganhou `proporcao` e `sufixo`, usados nas
   unidades proporcionais (classe `P`).
+- Localidades: recurso **Regiões Integradas de Desenvolvimento (RIDE)** (`/regioes-integradas-de-desenvolvimento`)
+  — `listarRegioesIntegradasDesenvolvimento()` e `buscarRegiaoIntegradaDesenvolvimento(String)`. Modelo novo
+  `RegiaoIntegradaDesenvolvimento` (identificador textual com zeros à esquerda + municípios, cada um com a sua
+  UF, como nas aglomerações urbanas). É o recurso dedicado às RIDEs; as mesmas unidades também constam, de
+  forma agregada, em `/regioes-metropolitanas`.
+- Localidades: **mesorregiões e microrregiões por recorte territorial** — `listarMesorregioes(Escopo)` e
+  `listarMicrorregioes(Escopo)`, completando as rotas aninhadas que a API oferece (mesorregiões por região e
+  por UF; microrregiões por região, por UF e por mesorregião). O `Escopo.mesorregiao(int)` passa a valer
+  também como pai de microrregiões.
+- Localidades: **UFs por região** — `listarEstados(Escopo)` (`/regioes/{região}/estados`), completando a
+  última rota aninhada de estados que a API oferece.
+- Localidades: **recorte por região imediata** — nova fábrica `Escopo.regiaoImediata(int)`, que destrava
+  `listarMunicipios`, `listarDistritos` e `listarSubdistritos` sobre `/regioes-imediatas/{id}/...` (as
+  três rotas aninhadas de região imediata que faltavam).
 
 ## [0.1.0] — 2026-12-03
 

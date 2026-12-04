@@ -17,6 +17,7 @@ import solutions.held.ibge.model.localidades.Municipio;
 import solutions.held.ibge.model.localidades.PaisLocalidade;
 import solutions.held.ibge.model.localidades.Regiao;
 import solutions.held.ibge.model.localidades.RegiaoImediata;
+import solutions.held.ibge.model.localidades.RegiaoIntegradaDesenvolvimento;
 import solutions.held.ibge.model.localidades.RegiaoIntermediaria;
 import solutions.held.ibge.model.localidades.RegiaoMetropolitana;
 import solutions.held.ibge.model.localidades.Subdistrito;
@@ -116,6 +117,19 @@ public final class LocalidadesApi {
     }
 
     /**
+     * Lista as unidades da federação contidas em uma grande região.
+     *
+     * @param escopo recorte-pai (uma região)
+     * @return a lista imutável de estados do recorte, vazia quando não há dados
+     * @throws NullPointerException quando {@code escopo} é nulo
+     * @since 04/12/2026
+     */
+    public List<Estado> listarEstados(Escopo escopo) {
+        Objects.requireNonNull(escopo, "escopo não pode ser nulo.");
+        return this.transporte.obterLista(this.urlBase + CAMINHO + escopo.caminho() + "/estados", Estado.class);
+    }
+
+    /**
      * Busca um estado pelo código numérico do IBGE.
      *
      * @param id código do estado (por exemplo, {@code 35} para São Paulo)
@@ -171,6 +185,20 @@ public final class LocalidadesApi {
     }
 
     /**
+     * Lista as mesorregiões contidas em um recorte territorial (uma região ou uma UF).
+     *
+     * @param escopo recorte-pai (região ou UF)
+     * @return a lista imutável de mesorregiões do recorte, vazia quando não há dados
+     * @throws NullPointerException quando {@code escopo} é nulo
+     * @since 04/12/2026
+     */
+    public List<Mesorregiao> listarMesorregioes(Escopo escopo) {
+        Objects.requireNonNull(escopo, "escopo não pode ser nulo.");
+        return this.transporte.obterLista(
+                this.urlBase + CAMINHO + escopo.caminho() + "/mesorregioes", Mesorregiao.class);
+    }
+
+    /**
      * Busca uma mesorregião pelo código numérico do IBGE.
      *
      * @param id código da mesorregião
@@ -189,6 +217,20 @@ public final class LocalidadesApi {
      */
     public List<Microrregiao> listarMicrorregioes() {
         return this.transporte.obterLista(this.urlBase + CAMINHO + "/microrregioes", Microrregiao.class);
+    }
+
+    /**
+     * Lista as microrregiões contidas em um recorte territorial (uma região, uma UF ou uma mesorregião).
+     *
+     * @param escopo recorte-pai (região, UF ou mesorregião)
+     * @return a lista imutável de microrregiões do recorte, vazia quando não há dados
+     * @throws NullPointerException quando {@code escopo} é nulo
+     * @since 04/12/2026
+     */
+    public List<Microrregiao> listarMicrorregioes(Escopo escopo) {
+        Objects.requireNonNull(escopo, "escopo não pode ser nulo.");
+        return this.transporte.obterLista(
+                this.urlBase + CAMINHO + escopo.caminho() + "/microrregioes", Microrregiao.class);
     }
 
     /**
@@ -449,6 +491,44 @@ public final class LocalidadesApi {
         }
         return this.transporte.obterUnico(
                 this.urlBase + CAMINHO + "/aglomeracoes-urbanas/" + normalizado, AglomeracaoUrbana.class);
+    }
+
+    /**
+     * Lista todas as regiões integradas de desenvolvimento (RIDEs) do Brasil.
+     *
+     * <p>As RIDEs reúnem municípios de mais de uma unidade da federação sob uma região administrativa
+     * criada por lei federal; por isso, como nas aglomerações urbanas, cada {@link
+     * solutions.held.ibge.model.localidades.MunicipioResumo município} da lista traz a sua própria UF.
+     * Este é o recurso dedicado às RIDEs; as mesmas unidades também constam, de forma agregada, em
+     * {@link #listarRegioesMetropolitanas()}.</p>
+     *
+     * @return a lista imutável de regiões integradas de desenvolvimento
+     * @since 04/12/2026
+     */
+    public List<RegiaoIntegradaDesenvolvimento> listarRegioesIntegradasDesenvolvimento() {
+        return this.transporte.obterLista(
+                this.urlBase + CAMINHO + "/regioes-integradas-de-desenvolvimento",
+                RegiaoIntegradaDesenvolvimento.class);
+    }
+
+    /**
+     * Busca uma região integrada de desenvolvimento pelo identificador do IBGE.
+     *
+     * @param id código da RIDE (cadeia de dígitos com zeros à esquerda, por exemplo {@code "07801"})
+     * @return a região integrada de desenvolvimento, ou vazio quando não encontrada ou quando o
+     *     identificador é em branco
+     * @throws NullPointerException quando {@code id} é nulo
+     * @since 04/12/2026
+     */
+    public Optional<RegiaoIntegradaDesenvolvimento> buscarRegiaoIntegradaDesenvolvimento(String id) {
+        Objects.requireNonNull(id, "id não pode ser nulo.");
+        String normalizado = id.strip();
+        if (normalizado.isEmpty()) {
+            return Optional.empty();
+        }
+        return this.transporte.obterUnico(
+                this.urlBase + CAMINHO + "/regioes-integradas-de-desenvolvimento/" + normalizado,
+                RegiaoIntegradaDesenvolvimento.class);
     }
 
     /**

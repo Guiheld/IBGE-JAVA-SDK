@@ -41,15 +41,19 @@ IbgeClient ibge = IbgeClient.criar();
 ibge.localidades().listarRegioes();              // as 5 grandes regiões
 ibge.localidades().buscarEstado(Uf.SP);          // Optional<Estado> (São Paulo)
 ibge.localidades().buscarEstadoPorSigla("sp");   // idem, pela sigla
+ibge.localidades().listarEstados(Escopo.regiao(GrandeRegiao.SUDESTE)); // as UFs do Sudeste
 
 // Mesorregiões e microrregiões (com a UF e a região aninhadas)
 ibge.localidades().listarMesorregioes();
 ibge.localidades().buscarMicrorregiao(33018);    // Optional<Microrregiao>
+ibge.localidades().listarMesorregioes(Escopo.uf(Uf.RJ));          // mesorregiões do RJ (por recorte)
+ibge.localidades().listarMicrorregioes(Escopo.mesorregiao(3303)); // microrregiões de uma mesorregião
 
 // Municípios, distritos e subdistritos — por id ou por recorte territorial (Escopo)
 ibge.localidades().buscarMunicipio(3550308L);         // Optional<Municipio> (São Paulo)
 ibge.localidades().listarMunicipios(Escopo.uf(Uf.RR)); // municípios de Roraima
 ibge.localidades().listarDistritos(Escopo.municipio(3550308L));
+ibge.localidades().listarMunicipios(Escopo.regiaoImediata(310055)); // municípios de uma região imediata
 
 // Divisão regional de 2017 — regiões intermediárias e imediatas
 ibge.localidades().buscarRegiaoIntermediaria(3301);                        // Optional<RegiaoIntermediaria>
@@ -60,6 +64,7 @@ ibge.localidades().listarRegioesImediatas(Escopo.regiaoIntermediaria(3301)); // 
 ibge.localidades().buscarRegiaoMetropolitana("00101");            // Optional<RegiaoMetropolitana> (id String, com zeros à esquerda)
 ibge.localidades().listarRegioesMetropolitanas(Escopo.uf(Uf.SP)); // RMs de São Paulo
 ibge.localidades().listarAglomeracoesUrbanas();
+ibge.localidades().listarRegioesIntegradasDesenvolvimento();      // RIDEs (DF e Entorno, Grande Teresina, …)
 ibge.localidades().buscarPais(76);                                // Optional<PaisLocalidade> (Brasil, pelo código M49)
 
 // Projeção nivelada (view=nivelado): mapa plano por item, com ordenação server-side opcional

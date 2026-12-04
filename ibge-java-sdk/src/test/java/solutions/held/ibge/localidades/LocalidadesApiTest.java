@@ -63,10 +63,16 @@ class LocalidadesApiTest {
                 Map.entry("/api/v1/localidades/estados/35", ESTADO_SP),
                 Map.entry("/api/v1/localidades/estados/SP", ESTADO_SP),
                 Map.entry("/api/v1/localidades/estados/99", VAZIO),
+                Map.entry("/api/v1/localidades/regioes/3/estados", "[" + ESTADO_SP + "]"),
                 Map.entry("/api/v1/localidades/mesorregioes", "[" + MESO_SINGULAR + "]"),
                 Map.entry("/api/v1/localidades/mesorregioes/3301", MESO_SINGULAR),
                 Map.entry("/api/v1/localidades/microrregioes", "[" + MICRO_SINGULAR + "]"),
-                Map.entry("/api/v1/localidades/microrregioes/33018", MICRO_SINGULAR));
+                Map.entry("/api/v1/localidades/microrregioes/33018", MICRO_SINGULAR),
+                Map.entry("/api/v1/localidades/estados/33/mesorregioes", "[" + MESO_SINGULAR + "]"),
+                Map.entry("/api/v1/localidades/regioes/3/mesorregioes", "[" + MESO_SINGULAR + "]"),
+                Map.entry("/api/v1/localidades/estados/33/microrregioes", "[" + MICRO_SINGULAR + "]"),
+                Map.entry("/api/v1/localidades/mesorregioes/3301/microrregioes", "[" + MICRO_SINGULAR + "]"),
+                Map.entry("/api/v1/localidades/regioes/3/microrregioes", "[" + MICRO_SINGULAR + "]"));
 
         this.servidor = HttpServer.create(new InetSocketAddress("localhost", 0), 0);
         this.servidor.createContext("/", despachar(rotas));
@@ -128,6 +134,16 @@ class LocalidadesApiTest {
     }
 
     @Test
+    @CobreRota(RotaIbge.ESTADOS_POR_ESCOPO)
+    @DisplayName("Lista UFs por recorte (região)")
+    void listarEstadosPorEscopo() {
+        List<Estado> estados = this.api.listarEstados(Escopo.regiao(3));
+        Assertions.assertEquals(1, estados.size());
+        Assertions.assertEquals("SP", estados.get(0).sigla());
+        Assertions.assertEquals("SE", estados.get(0).regiao().sigla());
+    }
+
+    @Test
     @CobreRota(RotaIbge.ESTADOS_BUSCAR)
     @DisplayName("Busca estado por Uf, por sigla e trata inexistente")
     void buscarEstado() {
@@ -173,6 +189,14 @@ class LocalidadesApiTest {
     }
 
     @Test
+    @CobreRota(RotaIbge.MESORREGIOES_POR_ESCOPO)
+    @DisplayName("Lista mesorregiões por recorte (UF e região)")
+    void listarMesorregioesPorEscopo() {
+        Assertions.assertEquals(1, this.api.listarMesorregioes(Escopo.uf(Uf.RJ)).size());
+        Assertions.assertEquals(1, this.api.listarMesorregioes(Escopo.regiao(3)).size());
+    }
+
+    @Test
     @CobreRota(RotaIbge.MICRORREGIOES_LISTAR)
     @DisplayName("Lista microrregiões com aninhamento completo")
     void listarMicrorregioes() {
@@ -190,6 +214,18 @@ class LocalidadesApiTest {
         Optional<Microrregiao> micro = this.api.buscarMicrorregiao(33018);
         Assertions.assertTrue(micro.isPresent());
         Assertions.assertEquals(33018, micro.get().id());
+    }
+
+    @Test
+    @CobreRota(RotaIbge.MICRORREGIOES_POR_ESCOPO)
+    @DisplayName("Lista microrregiões por recorte (UF, mesorregião e região)")
+    void listarMicrorregioesPorEscopo() {
+        Assertions.assertEquals(
+                1, this.api.listarMicrorregioes(Escopo.uf(Uf.RJ)).size());
+        Assertions.assertEquals(
+                1, this.api.listarMicrorregioes(Escopo.mesorregiao(3301)).size());
+        Assertions.assertEquals(
+                1, this.api.listarMicrorregioes(Escopo.regiao(3)).size());
     }
 
     private static HttpHandler despachar(Map<String, String> rotas) {

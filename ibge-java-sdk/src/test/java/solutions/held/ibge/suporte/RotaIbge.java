@@ -24,17 +24,26 @@ public enum RotaIbge {
     /** {@code GET /localidades/estados/{id|sigla}} — busca um estado. */
     ESTADOS_BUSCAR,
 
+    /** {@code GET /localidades/regioes/{regiao}/estados} — lista as UFs de uma região. */
+    ESTADOS_POR_ESCOPO,
+
     /** {@code GET /localidades/mesorregioes} — lista as mesorregiões. */
     MESORREGIOES_LISTAR,
 
     /** {@code GET /localidades/mesorregioes/{id}} — busca uma mesorregião. */
     MESORREGIOES_BUSCAR,
 
+    /** {@code GET /localidades/{escopo}/mesorregioes} — lista mesorregiões de um recorte territorial. */
+    MESORREGIOES_POR_ESCOPO,
+
     /** {@code GET /localidades/microrregioes} — lista as microrregiões. */
     MICRORREGIOES_LISTAR,
 
     /** {@code GET /localidades/microrregioes/{id}} — busca uma microrregião. */
     MICRORREGIOES_BUSCAR,
+
+    /** {@code GET /localidades/{escopo}/microrregioes} — lista microrregiões de um recorte territorial. */
+    MICRORREGIOES_POR_ESCOPO,
 
     /** {@code GET /localidades/municipios} — lista os municípios. */
     MUNICIPIOS_LISTAR,
@@ -95,6 +104,12 @@ public enum RotaIbge {
 
     /** {@code GET /localidades/aglomeracoes-urbanas/{id}} — busca uma aglomeração urbana. */
     AGLOMERACOES_URBANAS_BUSCAR,
+
+    /** {@code GET /localidades/regioes-integradas-de-desenvolvimento} — lista as RIDEs. */
+    RIDE_LISTAR,
+
+    /** {@code GET /localidades/regioes-integradas-de-desenvolvimento/{id}} — busca uma RIDE. */
+    RIDE_BUSCAR,
 
     /** {@code GET /localidades/paises} — lista os países. */
     PAISES_LISTAR,
