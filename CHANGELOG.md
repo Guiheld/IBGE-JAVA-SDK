@@ -53,6 +53,9 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 - Agregados: **últimos N períodos** — `ConsultaDados.ultimosPeriodos(int n)` consulta os `n` resultados mais
   recentes (o `/periodos/-n` do SIDRA). É mutuamente exclusivo com `periodos(...)` e
   `intervaloDePeriodos(...)` — a última chamada vence.
+- Agregados: **localidades em vários níveis** — `listarLocalidades(int, String, String...)` consulta
+  `/localidades/{nivel}` com mais de um nível de uma vez (por exemplo, `listarLocalidades(1705, "N7", "N6")`);
+  a sobrecarga de nível único (`listarLocalidades(int, String)`) segue inalterada.
 
 ### Corrigido
 - Localidades: `buscarRegiaoMetropolitana`, `buscarAglomeracaoUrbana` e `buscarRegiaoIntegradaDesenvolvimento`

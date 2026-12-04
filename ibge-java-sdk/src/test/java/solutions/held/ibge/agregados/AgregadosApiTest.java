@@ -61,6 +61,9 @@ class AgregadosApiTest {
 
     private static final String LOCALIDADES_N1 =
             "[{\"id\":\"1\",\"nome\":\"Brasil\"," + "\"nivel\":{\"id\":\"N1\",\"nome\":\"Brasil\"}}]";
+    private static final String LOCALIDADES_MULTI = "[{\"id\":\"1\",\"nome\":\"Brasil\","
+            + "\"nivel\":{\"id\":\"N1\",\"nome\":\"Brasil\"}},{\"id\":\"33\",\"nome\":\"Rio de Janeiro\","
+            + "\"nivel\":{\"id\":\"N3\",\"nome\":\"Unidade da Federação\"}}]";
 
     private HttpServer servidor;
     private AgregadosApi api;
@@ -73,6 +76,7 @@ class AgregadosApiTest {
                 Map.entry("/api/v3/agregados/1419/metadados", METADADOS_1419),
                 Map.entry("/api/v3/agregados/1419/periodos", PERIODOS),
                 Map.entry("/api/v3/agregados/1419/localidades/N1", LOCALIDADES_N1),
+                Map.entry("/api/v3/agregados/1419/localidades/N1|N3", LOCALIDADES_MULTI),
                 Map.entry("/api/v3/agregados/1419/localidades/N999", "[]"),
                 Map.entry("/api/v3/agregados/2/metadados", ""),
                 Map.entry("/api/v3/agregados/999999999/metadados", ERRO_500));
@@ -247,6 +251,18 @@ class AgregadosApiTest {
     }
 
     @Test
+    @CobreRota(RotaIbge.AGREGADOS_LOCALIDADES)
+    @DisplayName("Localidades multi-nível: N1|N3 numa só chamada; pipe codificado no caminho")
+    void listarLocalidadesMultiNivel() {
+        List<LocalidadeAgregado> loc = this.api.listarLocalidades(1419, "N1", "N3");
+        Assertions.assertEquals(2, loc.size());
+        Assertions.assertEquals("N1", loc.get(0).nivel().id());
+        Assertions.assertEquals("N3", loc.get(1).nivel().id());
+        Assertions.assertTrue(
+                this.ultimaUri.getRawPath().endsWith("/localidades/N1%7CN3"), "níveis juntos por | codificado");
+    }
+
+    @Test
     @DisplayName("Validação local: código não positivo, nível em branco/nulo/inválido")
     void validacaoLocal() {
         Assertions.assertThrows(IllegalArgumentException.class, () -> this.api.buscarMetadados(0));
@@ -258,6 +274,8 @@ class AgregadosApiTest {
         Assertions.assertThrows(IllegalArgumentException.class, () -> this.api.listarLocalidades(1419, "   "));
         // Nível com caracteres de caminho é recusado antes da chamada (não redireciona a requisição).
         Assertions.assertThrows(IllegalArgumentException.class, () -> this.api.listarLocalidades(1419, "../periodos"));
+        // A sobrecarga de vários níveis valida cada nível com o mesmo critério.
+        Assertions.assertThrows(IllegalArgumentException.class, () -> this.api.listarLocalidades(1419, "N6", "../x"));
 
         NullPointerException npe =
                 Assertions.assertThrows(NullPointerException.class, () -> this.api.listarLocalidades(1419, null));

@@ -81,6 +81,7 @@ ibge.agregados().listarAgregados(FiltroAgregados.criar().periodicidade("P5").niv
 ibge.agregados().buscarMetadados(1419);               // Optional<MetadadosAgregado>: variáveis, classificações, níveis
 ibge.agregados().listarPeriodos(1419);                // períodos de referência (ex.: "201201")
 ibge.agregados().listarLocalidades(1419, "N3");       // localidades por nível (N1 Brasil, N3 UF, N6 município)
+ibge.agregados().listarLocalidades(1705, "N7", "N6"); // vários níveis de uma vez (RMs + municípios)
 
 // os dados em si (a série de valores):
 ibge.agregados().listarObservacoes(                   // List<Observacao> (achatada; Valor já interpretado)
