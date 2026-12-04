@@ -18,7 +18,7 @@ import solutions.held.ibge.model.localidades.Uf;
  *
  * <p>
  *     Nem todo pai vale para todo filho. Na divisão político-administrativa clássica (Região &gt; UF
- *     &gt; Mesorregião &gt; Microrregião &gt; Município &gt; Distrito): mesorregiões aceitam região e UF;
+ *     &gt; Mesorregião &gt; Microrregião &gt; Município &gt; Distrito): as UFs aceitam região; mesorregiões aceitam região e UF;
  *     microrregiões aceitam também mesorregião; municípios aceitam de região a
  *     microrregião; distritos aceitam também município; subdistritos aceitam também distrito. Na
  *     divisão regional de 2017 (Região &gt; UF &gt; Região intermediária &gt; Região imediata): regiões

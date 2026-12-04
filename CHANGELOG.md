@@ -27,6 +27,8 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
   `listarMicrorregioes(Escopo)`, completando as rotas aninhadas que a API oferece (mesorregiões por região e
   por UF; microrregiões por região, por UF e por mesorregião). O `Escopo.mesorregiao(int)` passa a valer
   também como pai de microrregiões.
+- Localidades: **UFs por região** — `listarEstados(Escopo)` (`/regioes/{região}/estados`), completando a
+  última rota aninhada de estados que a API oferece.
 
 ## [0.1.0] — 2026-12-03
 

@@ -24,6 +24,9 @@ public enum RotaIbge {
     /** {@code GET /localidades/estados/{id|sigla}} — busca um estado. */
     ESTADOS_BUSCAR,
 
+    /** {@code GET /localidades/regioes/{regiao}/estados} — lista as UFs de uma região. */
+    ESTADOS_POR_ESCOPO,
+
     /** {@code GET /localidades/mesorregioes} — lista as mesorregiões. */
     MESORREGIOES_LISTAR,
 

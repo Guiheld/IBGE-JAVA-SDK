@@ -117,6 +117,19 @@ public final class LocalidadesApi {
     }
 
     /**
+     * Lista as unidades da federação contidas em uma grande região.
+     *
+     * @param escopo recorte-pai (uma região)
+     * @return a lista imutável de estados do recorte, vazia quando não há dados
+     * @throws NullPointerException quando {@code escopo} é nulo
+     * @since 04/12/2026
+     */
+    public List<Estado> listarEstados(Escopo escopo) {
+        Objects.requireNonNull(escopo, "escopo não pode ser nulo.");
+        return this.transporte.obterLista(this.urlBase + CAMINHO + escopo.caminho() + "/estados", Estado.class);
+    }
+
+    /**
      * Busca um estado pelo código numérico do IBGE.
      *
      * @param id código do estado (por exemplo, {@code 35} para São Paulo)

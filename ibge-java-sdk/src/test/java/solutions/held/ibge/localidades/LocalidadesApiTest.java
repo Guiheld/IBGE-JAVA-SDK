@@ -63,6 +63,7 @@ class LocalidadesApiTest {
                 Map.entry("/api/v1/localidades/estados/35", ESTADO_SP),
                 Map.entry("/api/v1/localidades/estados/SP", ESTADO_SP),
                 Map.entry("/api/v1/localidades/estados/99", VAZIO),
+                Map.entry("/api/v1/localidades/regioes/3/estados", "[" + ESTADO_SP + "]"),
                 Map.entry("/api/v1/localidades/mesorregioes", "[" + MESO_SINGULAR + "]"),
                 Map.entry("/api/v1/localidades/mesorregioes/3301", MESO_SINGULAR),
                 Map.entry("/api/v1/localidades/microrregioes", "[" + MICRO_SINGULAR + "]"),
@@ -130,6 +131,16 @@ class LocalidadesApiTest {
         Estado sp = estados.get(0);
         Assertions.assertEquals("SP", sp.sigla());
         Assertions.assertEquals("SE", sp.regiao().sigla());
+    }
+
+    @Test
+    @CobreRota(RotaIbge.ESTADOS_POR_ESCOPO)
+    @DisplayName("Lista UFs por recorte (região)")
+    void listarEstadosPorEscopo() {
+        List<Estado> estados = this.api.listarEstados(Escopo.regiao(3));
+        Assertions.assertEquals(1, estados.size());
+        Assertions.assertEquals("SP", estados.get(0).sigla());
+        Assertions.assertEquals("SE", estados.get(0).regiao().sigla());
     }
 
     @Test
