@@ -16,7 +16,7 @@ import java.util.stream.Collectors;
  *
  * <pre>{@code
  * ConsultaDados consulta = ConsultaDados.doAgregado(1419)
- *         .variavel(63)                 // IPCA - Variação mensal (vazio = todas)
+ *         .variavel(63)                 // vazio = todas (all); variaveisPadrao() = allxp
  *         .periodos("201201", "201202") // ou intervaloDePeriodos(...) / ultimosPeriodos(6)
  *         .localidades("N6", 3550308)   // municípios; ou nivel("N1") para o Brasil inteiro
  *         .classificacao(315, 7169);    // classificação 315, categoria 7169
@@ -54,6 +54,7 @@ public final class ConsultaDados {
     private final String intervaloDe;
     private final String intervaloAte;
     private final Integer ultimosN;
+    private final boolean variaveisPadrao;
     private final List<String> localidades;
     private final List<String> classificacoes;
 
@@ -64,6 +65,7 @@ public final class ConsultaDados {
             String intervaloDe,
             String intervaloAte,
             Integer ultimosN,
+            boolean variaveisPadrao,
             List<String> localidades,
             List<String> classificacoes) {
         this.agregado = agregado;
@@ -72,6 +74,7 @@ public final class ConsultaDados {
         this.intervaloDe = intervaloDe;
         this.intervaloAte = intervaloAte;
         this.ultimosN = ultimosN;
+        this.variaveisPadrao = variaveisPadrao;
         this.localidades = localidades;
         this.classificacoes = classificacoes;
     }
@@ -86,12 +89,12 @@ public final class ConsultaDados {
      */
     public static ConsultaDados doAgregado(int agregado) {
         exigirPositivo(agregado, "agregado");
-        return new ConsultaDados(agregado, List.of(), List.of(), null, null, null, List.of(), List.of());
+        return new ConsultaDados(agregado, List.of(), List.of(), null, null, null, false, List.of(), List.of());
     }
 
     /**
      * Acrescenta uma ou mais variáveis ao recorte. Sem nenhuma variável, a consulta traz todas
-     * ({@code all}).
+     * ({@code all}); veja {@link #variaveisPadrao()} para apenas as variáveis padrão ({@code allxp}).
      *
      * @param ids códigos das variáveis (por exemplo, {@code 63})
      * @return uma nova consulta com as variáveis acrescentadas
@@ -111,6 +114,32 @@ public final class ConsultaDados {
                 this.intervaloDe,
                 this.intervaloAte,
                 this.ultimosN,
+                this.variaveisPadrao,
+                this.localidades,
+                this.classificacoes);
+    }
+
+    /**
+     * Restringe a consulta às <strong>variáveis padrão</strong> do agregado, sem as variáveis percentuais
+     * geradas automaticamente pela API — o {@code allxp} do SIDRA.
+     *
+     * <p>Só tem efeito quando nenhuma variável específica é informada: por padrão (sem esta chamada e sem
+     * {@link #variavel(int...)}), a consulta usa {@code all}, que <em>inclui</em> as percentuais
+     * auto-geradas; com esta chamada, usa {@code allxp}, que as exclui. Variáveis específicas informadas
+     * por {@link #variavel(int...)} prevalecem sobre ambos.</p>
+     *
+     * @return uma nova consulta restrita às variáveis padrão (sem as percentuais auto-geradas)
+     * @since 04/12/2026
+     */
+    public ConsultaDados variaveisPadrao() {
+        return new ConsultaDados(
+                this.agregado,
+                this.variaveis,
+                this.periodos,
+                this.intervaloDe,
+                this.intervaloAte,
+                this.ultimosN,
+                true,
                 this.localidades,
                 this.classificacoes);
     }
@@ -137,6 +166,7 @@ public final class ConsultaDados {
                 null,
                 null,
                 null,
+                this.variaveisPadrao,
                 this.localidades,
                 this.classificacoes);
     }
@@ -160,6 +190,7 @@ public final class ConsultaDados {
                 de.strip(),
                 ate.strip(),
                 null,
+                this.variaveisPadrao,
                 this.localidades,
                 this.classificacoes);
     }
@@ -181,7 +212,15 @@ public final class ConsultaDados {
             throw new IllegalArgumentException("n deve ser positivo; recebido: " + n + ".");
         }
         return new ConsultaDados(
-                this.agregado, this.variaveis, List.of(), null, null, n, this.localidades, this.classificacoes);
+                this.agregado,
+                this.variaveis,
+                List.of(),
+                null,
+                null,
+                n,
+                this.variaveisPadrao,
+                this.localidades,
+                this.classificacoes);
     }
 
     /**
@@ -252,6 +291,7 @@ public final class ConsultaDados {
                 this.intervaloDe,
                 this.intervaloAte,
                 this.ultimosN,
+                this.variaveisPadrao,
                 this.localidades,
                 List.copyOf(novas));
     }
@@ -266,6 +306,7 @@ public final class ConsultaDados {
                 this.intervaloDe,
                 this.intervaloAte,
                 this.ultimosN,
+                this.variaveisPadrao,
                 List.copyOf(novas),
                 this.classificacoes);
     }
@@ -289,10 +330,10 @@ public final class ConsultaDados {
             sufixo.append("/periodos/").append(String.join(SEPARADOR_CAMINHO, this.periodos));
         }
         sufixo.append("/variaveis/");
-        if (this.variaveis.isEmpty()) {
-            sufixo.append("all");
-        } else {
+        if (!this.variaveis.isEmpty()) {
             sufixo.append(this.variaveis.stream().map(String::valueOf).collect(Collectors.joining(SEPARADOR_CAMINHO)));
+        } else {
+            sufixo.append(this.variaveisPadrao ? "allxp" : "all");
         }
         return sufixo.toString();
     }
