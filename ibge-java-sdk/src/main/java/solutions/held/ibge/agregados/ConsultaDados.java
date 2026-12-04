@@ -17,11 +17,18 @@ import java.util.stream.Collectors;
  * <pre>{@code
  * ConsultaDados consulta = ConsultaDados.doAgregado(1419)
  *         .variavel(63)                 // IPCA - Variação mensal (vazio = todas)
- *         .periodos("201201", "201202") // ou intervaloDePeriodos("201201", "201212")
+ *         .periodos("201201", "201202") // ou intervaloDePeriodos(...) / ultimosPeriodos(6)
  *         .localidades("N6", 3550308)   // municípios; ou nivel("N1") para o Brasil inteiro
  *         .classificacao(315, 7169);    // classificação 315, categoria 7169
  * List<Observacao> dados = ibge.agregados().listarObservacoes(consulta);
  * }</pre>
+ *
+ * <p>
+ *     Há três modos de recortar os períodos, mutuamente exclusivos (a última chamada vence):
+ *     {@link #periodos(String...)} (lista), {@link #intervaloDePeriodos(String, String)} (intervalo) e
+ *     {@link #ultimosPeriodos(int)} (os <em>n</em> mais recentes, o {@code /periodos/-n} do SIDRA). Sem
+ *     nenhum deles, a API devolve os períodos mais recentes por padrão.
+ * </p>
  *
  * <p>
  *     As defesas locais evitam o {@code HTTP 500} determinístico do SIDRA para consultas malformadas:
@@ -46,6 +53,7 @@ public final class ConsultaDados {
     private final List<String> periodos;
     private final String intervaloDe;
     private final String intervaloAte;
+    private final Integer ultimosN;
     private final List<String> localidades;
     private final List<String> classificacoes;
 
@@ -55,6 +63,7 @@ public final class ConsultaDados {
             List<String> periodos,
             String intervaloDe,
             String intervaloAte,
+            Integer ultimosN,
             List<String> localidades,
             List<String> classificacoes) {
         this.agregado = agregado;
@@ -62,6 +71,7 @@ public final class ConsultaDados {
         this.periodos = periodos;
         this.intervaloDe = intervaloDe;
         this.intervaloAte = intervaloAte;
+        this.ultimosN = ultimosN;
         this.localidades = localidades;
         this.classificacoes = classificacoes;
     }
@@ -76,7 +86,7 @@ public final class ConsultaDados {
      */
     public static ConsultaDados doAgregado(int agregado) {
         exigirPositivo(agregado, "agregado");
-        return new ConsultaDados(agregado, List.of(), List.of(), null, null, List.of(), List.of());
+        return new ConsultaDados(agregado, List.of(), List.of(), null, null, null, List.of(), List.of());
     }
 
     /**
@@ -100,13 +110,14 @@ public final class ConsultaDados {
                 this.periodos,
                 this.intervaloDe,
                 this.intervaloAte,
+                this.ultimosN,
                 this.localidades,
                 this.classificacoes);
     }
 
     /**
-     * Define os períodos pela lista (substitui um intervalo definido antes). Sem períodos, a consulta usa
-     * o padrão do IBGE (os períodos mais recentes).
+     * Define os períodos pela lista (substitui um intervalo ou os últimos N definidos antes). Sem
+     * períodos, a consulta usa o padrão do IBGE (os períodos mais recentes).
      *
      * @param periodos códigos de período (por exemplo, {@code "201201"})
      * @return uma nova consulta com os períodos definidos
@@ -120,11 +131,18 @@ public final class ConsultaDados {
             lista.add(periodo.strip());
         }
         return new ConsultaDados(
-                this.agregado, this.variaveis, List.copyOf(lista), null, null, this.localidades, this.classificacoes);
+                this.agregado,
+                this.variaveis,
+                List.copyOf(lista),
+                null,
+                null,
+                null,
+                this.localidades,
+                this.classificacoes);
     }
 
     /**
-     * Define um intervalo de períodos (substitui uma lista de períodos definida antes).
+     * Define um intervalo de períodos (substitui uma lista de períodos ou os últimos N definidos antes).
      *
      * @param de período inicial (por exemplo, {@code "201201"})
      * @param ate período final (por exemplo, {@code "201212"})
@@ -141,8 +159,29 @@ public final class ConsultaDados {
                 List.of(),
                 de.strip(),
                 ate.strip(),
+                null,
                 this.localidades,
                 this.classificacoes);
+    }
+
+    /**
+     * Consulta os {@code n} períodos mais recentes publicados — o {@code /periodos/-n} do SIDRA, em que um
+     * valor negativo pede os últimos resultados.
+     *
+     * <p>Substitui uma lista de períodos ou um intervalo definidos antes (e é substituído por eles): os
+     * três modos de recorte de período são mutuamente exclusivos, e a última chamada vence.</p>
+     *
+     * @param n quantidade de períodos mais recentes (deve ser positivo; por exemplo, {@code 6})
+     * @return uma nova consulta com os últimos {@code n} períodos
+     * @throws IllegalArgumentException quando {@code n} não é positivo
+     * @since 04/12/2026
+     */
+    public ConsultaDados ultimosPeriodos(int n) {
+        if (n <= 0) {
+            throw new IllegalArgumentException("n deve ser positivo; recebido: " + n + ".");
+        }
+        return new ConsultaDados(
+                this.agregado, this.variaveis, List.of(), null, null, n, this.localidades, this.classificacoes);
     }
 
     /**
@@ -212,6 +251,7 @@ public final class ConsultaDados {
                 this.periodos,
                 this.intervaloDe,
                 this.intervaloAte,
+                this.ultimosN,
                 this.localidades,
                 List.copyOf(novas));
     }
@@ -225,6 +265,7 @@ public final class ConsultaDados {
                 this.periodos,
                 this.intervaloDe,
                 this.intervaloAte,
+                this.ultimosN,
                 List.copyOf(novas),
                 this.classificacoes);
     }
@@ -240,7 +281,9 @@ public final class ConsultaDados {
      */
     String caminhoSuffix() {
         StringBuilder sufixo = new StringBuilder();
-        if (this.intervaloDe != null) {
+        if (this.ultimosN != null) {
+            sufixo.append("/periodos/-").append(this.ultimosN);
+        } else if (this.intervaloDe != null) {
             sufixo.append("/periodos/").append(this.intervaloDe).append('-').append(this.intervaloAte);
         } else if (!this.periodos.isEmpty()) {
             sufixo.append("/periodos/").append(String.join(SEPARADOR_CAMINHO, this.periodos));
