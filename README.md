@@ -102,11 +102,25 @@ ibge.cnae().listarSubclassesDaClasse("01113"); // navegação pai→filho
 ibge.cnae().buscarSubclasse("0111301");        // subclasse (cultivo de arroz), com suas atividades
 ```
 
+Pesquisas — catálogo, períodos, indicadores e resultados:
+
+```java
+ibge.pesquisas().listarPesquisas();                      // o catálogo de pesquisas
+ibge.pesquisas().listarPeriodos(1);                      // períodos da MUNIC (pesquisa 1)
+ibge.pesquisas().listarIndicadores(1, "2017");           // árvore de indicadores do período
+ibge.pesquisas().consultarResultados(1, "2017", 74455, "N6", 3550308); // valores por localidade
+ibge.pesquisas().consultarRanking(1, "2017", 74457);    // ranking das localidades por indicador
+```
+
+O ranking só vale para indicadores numéricos ou monetários (classes `N`/`$`); para um indicador categórico
+ou agrupador o IBGE responde `HTTP 500`. Localidades de mesmo valor compartilham o `ranking`, embora ocupem
+posições distintas.
+
 As buscas por identificador devolvem `Optional`; as listagens, `List` imutável e nunca nula. Em
 Localidades e em CNAE, o IBGE responde `HTTP 200` com `[]` (não `404`) para identificadores inexistentes —
-a SDK traduz isso para um `Optional` vazio. Já em Agregados, um agregado inexistente provoca um `HTTP 500`
-determinístico (propagado como `IbgeServerException`); por isso a SDK valida localmente que o código do
-agregado é positivo. Para personalizar tempos limite, vazão ou o `HttpClient`, use
+a SDK traduz isso para um `Optional` vazio. Já em Agregados e em Pesquisas, um código inexistente provoca
+um `HTTP 500` determinístico (propagado como `IbgeServerException`); por isso a SDK valida localmente que o
+código é positivo. Para personalizar tempos limite, vazão ou o `HttpClient`, use
 `IbgeClient.comConfig(IbgeClientConfig.builder()...build())`.
 
 ### Com Spring Boot

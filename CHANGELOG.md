@@ -18,6 +18,20 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
   ancestrais; a subclasse é o único nível com `atividades`). Um identificador inexistente devolve
   `Optional` vazio (`200 []`, não `404`); os ids são validados como alfanuméricos antes de irem ao caminho,
   barrando injeção.
+- Sub-API de **Pesquisas** (`ibge.pesquisas()`, `/api/v1/pesquisas`) — o catálogo de pesquisas do IBGE
+  (`listarPesquisas`), uma pesquisa (`buscarPesquisa`), seus períodos de referência (`listarPeriodos`), a
+  árvore recursiva de indicadores de um período (`listarIndicadores`), os valores de um indicador por
+  localidade (`consultarResultados`) e o ranking das localidades por um indicador (`consultarRanking`).
+  Modelos novos em `model.pesquisas`: `Pesquisa`, `PeriodoPesquisa`,
+  `Indicador` (árvore; com `UnidadeIndicador` de medida e, agrupadas por período, as notas
+  (`NotaIndicador`) e fontes (`FonteIndicador`)), `ResultadoLocalidade`, `RankingPesquisa` e
+  `ColocacaoRanking` (posição geral e ranking, que empata localidades de mesmo valor). Trata
+  os quirks: indicadores e resultados variam por período (pedi-los sem período dá `HTTP 400`, então o
+  período é sempre exigido) e uma pesquisa inexistente provoca `HTTP 500` (propagado como
+  `IbgeServerException`), daí a validação local do código; período e nível vão validados como
+  alfanuméricos ao caminho. O ranking só vale para indicadores numéricos ou monetários (classes `N`/`$`);
+  para os demais o IBGE responde `HTTP 500`. `UnidadeIndicador` ganhou `proporcao` e `sufixo`, usados nas
+  unidades proporcionais (classe `P`).
 
 ## [0.1.0] — 2026-12-03
 

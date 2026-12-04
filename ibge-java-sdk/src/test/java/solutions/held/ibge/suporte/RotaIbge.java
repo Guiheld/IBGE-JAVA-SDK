@@ -193,5 +193,23 @@ public enum RotaIbge {
     CNAE_SUBCLASSES_POR_DIVISAO,
 
     /** {@code GET /cnae/grupos/{id}/subclasses} — subclasses de um grupo (salto de nível). */
-    CNAE_SUBCLASSES_POR_GRUPO
+    CNAE_SUBCLASSES_POR_GRUPO,
+
+    /** {@code GET /pesquisas} — lista o catálogo de pesquisas. */
+    PESQUISAS_LISTAR,
+
+    /** {@code GET /pesquisas/{id}} — busca uma pesquisa. */
+    PESQUISAS_BUSCAR,
+
+    /** {@code GET /pesquisas/{id}/periodos} — períodos de uma pesquisa. */
+    PESQUISAS_PERIODOS,
+
+    /** {@code GET /pesquisas/{id}/periodos/{p}/indicadores} — árvore de indicadores de um período. */
+    PESQUISAS_INDICADORES,
+
+    /** {@code GET /pesquisas/{id}/periodos/{p}/indicadores/{ind}/resultados/{loc}} — resultados por localidade. */
+    PESQUISAS_RESULTADOS,
+
+    /** {@code GET /pesquisas/{id}/periodos/{p}/indicadores/{ind}/ranking} — ranking das localidades por indicador. */
+    PESQUISAS_RANKING
 }
