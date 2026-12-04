@@ -133,5 +133,65 @@ public enum RotaIbge {
     NOMES_FREQUENCIA_POR_UF,
 
     /** {@code GET /censos/nomes/ranking} — ranking dos nomes mais frequentes. */
-    NOMES_RANKING
+    NOMES_RANKING,
+
+    /** {@code GET /cnae/secoes} — lista as seções da CNAE. */
+    CNAE_SECOES_LISTAR,
+
+    /** {@code GET /cnae/secoes/{id}} — busca uma seção. */
+    CNAE_SECOES_BUSCAR,
+
+    /** {@code GET /cnae/divisoes} — lista as divisões. */
+    CNAE_DIVISOES_LISTAR,
+
+    /** {@code GET /cnae/secoes/{id}/divisoes} — divisões de uma seção. */
+    CNAE_DIVISOES_POR_SECAO,
+
+    /** {@code GET /cnae/divisoes/{id}} — busca uma divisão. */
+    CNAE_DIVISOES_BUSCAR,
+
+    /** {@code GET /cnae/grupos} — lista os grupos. */
+    CNAE_GRUPOS_LISTAR,
+
+    /** {@code GET /cnae/divisoes/{id}/grupos} — grupos de uma divisão. */
+    CNAE_GRUPOS_POR_DIVISAO,
+
+    /** {@code GET /cnae/grupos/{id}} — busca um grupo. */
+    CNAE_GRUPOS_BUSCAR,
+
+    /** {@code GET /cnae/classes} — lista as classes. */
+    CNAE_CLASSES_LISTAR,
+
+    /** {@code GET /cnae/grupos/{id}/classes} — classes de um grupo. */
+    CNAE_CLASSES_POR_GRUPO,
+
+    /** {@code GET /cnae/classes/{id}} — busca uma classe. */
+    CNAE_CLASSES_BUSCAR,
+
+    /** {@code GET /cnae/subclasses} — lista as subclasses. */
+    CNAE_SUBCLASSES_LISTAR,
+
+    /** {@code GET /cnae/classes/{id}/subclasses} — subclasses de uma classe. */
+    CNAE_SUBCLASSES_POR_CLASSE,
+
+    /** {@code GET /cnae/subclasses/{id}} — busca uma subclasse. */
+    CNAE_SUBCLASSES_BUSCAR,
+
+    /** {@code GET /cnae/secoes/{id}/grupos} — grupos de uma seção (salto de nível). */
+    CNAE_GRUPOS_POR_SECAO,
+
+    /** {@code GET /cnae/secoes/{id}/classes} — classes de uma seção (salto de nível). */
+    CNAE_CLASSES_POR_SECAO,
+
+    /** {@code GET /cnae/secoes/{id}/subclasses} — subclasses de uma seção (salto de nível). */
+    CNAE_SUBCLASSES_POR_SECAO,
+
+    /** {@code GET /cnae/divisoes/{id}/classes} — classes de uma divisão (salto de nível). */
+    CNAE_CLASSES_POR_DIVISAO,
+
+    /** {@code GET /cnae/divisoes/{id}/subclasses} — subclasses de uma divisão (salto de nível). */
+    CNAE_SUBCLASSES_POR_DIVISAO,
+
+    /** {@code GET /cnae/grupos/{id}/subclasses} — subclasses de um grupo (salto de nível). */
+    CNAE_SUBCLASSES_POR_GRUPO
 }

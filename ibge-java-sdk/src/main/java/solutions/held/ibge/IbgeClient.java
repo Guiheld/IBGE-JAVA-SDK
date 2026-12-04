@@ -1,6 +1,7 @@
 package solutions.held.ibge;
 
 import solutions.held.ibge.agregados.AgregadosApi;
+import solutions.held.ibge.cnae.CnaeApi;
 import solutions.held.ibge.internal.HttpTransport;
 import solutions.held.ibge.localidades.LocalidadesApi;
 import solutions.held.ibge.nomes.NomesApi;
@@ -9,9 +10,9 @@ import solutions.held.ibge.nomes.NomesApi;
  * Ponto de entrada da SDK de dados públicos do IBGE.
  *
  * <p>
- *     Reúne as sub-APIs do IBGE — neste ciclo, Localidades ({@link #localidades()}), Agregados/SIDRA
- *     ({@link #agregados()}) e Nomes ({@link #nomes()}) — e será ampliada a cada etapa. É imutável e segura
- *     para uso concorrente,
+ *     Reúne as sub-APIs do IBGE — Localidades ({@link #localidades()}), Agregados/SIDRA
+ *     ({@link #agregados()}), Nomes ({@link #nomes()}) e CNAE ({@link #cnae()}) — e será ampliada a cada
+ *     etapa. É imutável e segura para uso concorrente,
  *     compartilhando internamente um único transporte HTTP (e, com ele, um único limitador de vazão por
  *     host). Crie com {@link #criar()} para usar a configuração padrão ou com
  *     {@link #comConfig(IbgeClientConfig)} para personalizá-la.
@@ -32,6 +33,7 @@ public final class IbgeClient {
     private final LocalidadesApi localidades;
     private final AgregadosApi agregados;
     private final NomesApi nomes;
+    private final CnaeApi cnae;
 
     private IbgeClient(IbgeClientConfig config) {
         this.config = config;
@@ -39,6 +41,7 @@ public final class IbgeClient {
         this.localidades = new LocalidadesApi(transporte, config.urlBase());
         this.agregados = new AgregadosApi(transporte, config.urlBase());
         this.nomes = new NomesApi(transporte, config.urlBase());
+        this.cnae = new CnaeApi(transporte, config.urlBase());
     }
 
     /**
@@ -90,6 +93,16 @@ public final class IbgeClient {
      */
     public NomesApi nomes() {
         return this.nomes;
+    }
+
+    /**
+     * Devolve a sub-API de CNAE (Classificação Nacional de Atividades Econômicas).
+     *
+     * @return a sub-API de CNAE
+     * @since 04/12/2026
+     */
+    public CnaeApi cnae() {
+        return this.cnae;
     }
 
     /**
