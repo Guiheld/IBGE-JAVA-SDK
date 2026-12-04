@@ -149,18 +149,36 @@ public final class AgregadosApi {
      */
     public List<LocalidadeAgregado> listarLocalidades(int agregado, String nivel) {
         this.exigirAgregadoPositivo(agregado);
-        Objects.requireNonNull(nivel, "nivel não pode ser nulo.");
-        String normalizado = nivel.strip();
-        if (normalizado.isEmpty()) {
-            throw new IllegalArgumentException("nivel não pode ser em branco.");
-        }
-        // Os códigos de nível são alfanuméricos ("N1", "N6"…); rejeitar o resto evita que uma barra ou
-        // "../" no valor redirecione a requisição para outra rota.
-        if (!normalizado.matches("[A-Za-z0-9]+")) {
-            throw new IllegalArgumentException("nivel deve conter apenas letras e dígitos; recebido: " + nivel + ".");
+        return this.transporte.obterLista(
+                this.urlBase + CAMINHO + "/" + agregado + "/localidades/" + exigirNivelLocalidade(nivel),
+                LocalidadeAgregado.class);
+    }
+
+    /**
+     * Lista as localidades disponíveis para um agregado em <strong>vários</strong> níveis territoriais de
+     * uma só vez — por exemplo, regiões metropolitanas e municípios:
+     * {@code listarLocalidades(1705, "N7", "N6")}. Os níveis vão juntos no caminho, separados por
+     * {@code |} (o IBGE devolve as localidades de todos eles).
+     *
+     * @param agregado código numérico do agregado
+     * @param nivel o primeiro nível territorial (por exemplo, {@code "N7"}); apenas letras e dígitos
+     * @param maisNiveis os demais níveis (por exemplo, {@code "N6"}); cada um apenas letras e dígitos
+     * @return a lista imutável de localidades dos níveis, vazia quando nenhum se aplica
+     * @throws IllegalArgumentException quando {@code agregado} não é positivo ou algum nível é em branco ou
+     *     contém caracteres fora de letras e dígitos
+     * @throws NullPointerException quando algum nível é nulo
+     * @since 04/12/2026
+     */
+    public List<LocalidadeAgregado> listarLocalidades(int agregado, String nivel, String... maisNiveis) {
+        this.exigirAgregadoPositivo(agregado);
+        List<String> niveis = new ArrayList<>();
+        niveis.add(exigirNivelLocalidade(nivel));
+        for (String outro : maisNiveis) {
+            niveis.add(exigirNivelLocalidade(outro));
         }
         return this.transporte.obterLista(
-                this.urlBase + CAMINHO + "/" + agregado + "/localidades/" + normalizado, LocalidadeAgregado.class);
+                this.urlBase + CAMINHO + "/" + agregado + "/localidades/" + String.join("%7C", niveis),
+                LocalidadeAgregado.class);
     }
 
     /**
@@ -287,6 +305,20 @@ public final class AgregadosApi {
 
     private static <K, V> Map<K, V> nvl(Map<K, V> mapa) {
         return mapa == null ? Map.of() : mapa;
+    }
+
+    private static String exigirNivelLocalidade(String nivel) {
+        Objects.requireNonNull(nivel, "nivel não pode ser nulo.");
+        String normalizado = nivel.strip();
+        if (normalizado.isEmpty()) {
+            throw new IllegalArgumentException("nivel não pode ser em branco.");
+        }
+        // Os códigos de nível são alfanuméricos ("N1", "N6"…); rejeitar o resto evita que uma barra ou
+        // "../" no valor redirecione a requisição para outra rota.
+        if (!normalizado.matches("[A-Za-z0-9]+")) {
+            throw new IllegalArgumentException("nivel deve conter apenas letras e dígitos; recebido: " + nivel + ".");
+        }
+        return normalizado;
     }
 
     private void exigirAgregadoPositivo(int agregado) {

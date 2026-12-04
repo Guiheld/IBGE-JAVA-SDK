@@ -105,4 +105,15 @@ class AgregadosApiAoVivoTest {
 
         Assertions.assertTrue(this.api.listarLocalidades(IPCA_1419, "N999").isEmpty());
     }
+
+    @Test
+    @RequerIbge
+    @CobreRota(RotaIbge.AGREGADOS_LOCALIDADES)
+    @DisplayName("Localidades multi-nível ao vivo: N1|N3 traz Brasil e as UFs numa só chamada")
+    void localidadesMultiNivel() {
+        List<LocalidadeAgregado> loc = this.api.listarLocalidades(1712, "N1", "N3");
+        Assertions.assertFalse(loc.isEmpty());
+        Assertions.assertTrue(loc.stream().anyMatch(l -> "N1".equals(l.nivel().id())), "tem Brasil (N1)");
+        Assertions.assertTrue(loc.stream().anyMatch(l -> "N3".equals(l.nivel().id())), "tem as UFs (N3)");
+    }
 }
