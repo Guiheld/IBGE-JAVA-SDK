@@ -70,6 +70,17 @@ class LocalidadesApiAoVivoTest {
 
     @Test
     @RequerIbge
+    @CobreRota(RotaIbge.ESTADOS_POR_ESCOPO)
+    @DisplayName("Lista UFs por recorte (a região Sudeste tem 4 UFs)")
+    void listarEstadosPorEscopo() {
+        List<Estado> sudeste = this.api.listarEstados(Escopo.regiao(3));
+        Assertions.assertEquals(4, sudeste.size());
+        Assertions.assertTrue(
+                sudeste.stream().allMatch(e -> "SE".equals(e.regiao().sigla())));
+    }
+
+    @Test
+    @RequerIbge
     @CobreRota(RotaIbge.ESTADOS_BUSCAR)
     @DisplayName("Busca São Paulo por Uf e trata inexistente")
     void buscarEstado() {

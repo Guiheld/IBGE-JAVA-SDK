@@ -41,6 +41,7 @@ IbgeClient ibge = IbgeClient.criar();
 ibge.localidades().listarRegioes();              // as 5 grandes regiões
 ibge.localidades().buscarEstado(Uf.SP);          // Optional<Estado> (São Paulo)
 ibge.localidades().buscarEstadoPorSigla("sp");   // idem, pela sigla
+ibge.localidades().listarEstados(Escopo.regiao(GrandeRegiao.SUDESTE)); // as UFs do Sudeste
 
 // Mesorregiões e microrregiões (com a UF e a região aninhadas)
 ibge.localidades().listarMesorregioes();
