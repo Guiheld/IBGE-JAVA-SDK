@@ -18,7 +18,8 @@ import solutions.held.ibge.model.localidades.Uf;
  *
  * <p>
  *     Nem todo pai vale para todo filho. Na divisão político-administrativa clássica (Região &gt; UF
- *     &gt; Mesorregião &gt; Microrregião &gt; Município &gt; Distrito): municípios aceitam de região a
+ *     &gt; Mesorregião &gt; Microrregião &gt; Município &gt; Distrito): mesorregiões aceitam região e UF;
+ *     microrregiões aceitam também mesorregião; municípios aceitam de região a
  *     microrregião; distritos aceitam também município; subdistritos aceitam também distrito. Na
  *     divisão regional de 2017 (Região &gt; UF &gt; Região intermediária &gt; Região imediata): regiões
  *     intermediárias aceitam região e UF; regiões imediatas aceitam também região intermediária. As
@@ -91,7 +92,7 @@ public final class Escopo {
     }
 
     /**
-     * Recorta por mesorregião (válido para municípios, distritos e subdistritos).
+     * Recorta por mesorregião (válido para microrregiões, municípios, distritos e subdistritos).
      *
      * @param id código da mesorregião
      * @return o recorte correspondente

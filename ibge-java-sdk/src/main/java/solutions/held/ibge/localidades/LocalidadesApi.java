@@ -172,6 +172,20 @@ public final class LocalidadesApi {
     }
 
     /**
+     * Lista as mesorregiões contidas em um recorte territorial (uma região ou uma UF).
+     *
+     * @param escopo recorte-pai (região ou UF)
+     * @return a lista imutável de mesorregiões do recorte, vazia quando não há dados
+     * @throws NullPointerException quando {@code escopo} é nulo
+     * @since 04/12/2026
+     */
+    public List<Mesorregiao> listarMesorregioes(Escopo escopo) {
+        Objects.requireNonNull(escopo, "escopo não pode ser nulo.");
+        return this.transporte.obterLista(
+                this.urlBase + CAMINHO + escopo.caminho() + "/mesorregioes", Mesorregiao.class);
+    }
+
+    /**
      * Busca uma mesorregião pelo código numérico do IBGE.
      *
      * @param id código da mesorregião
@@ -190,6 +204,20 @@ public final class LocalidadesApi {
      */
     public List<Microrregiao> listarMicrorregioes() {
         return this.transporte.obterLista(this.urlBase + CAMINHO + "/microrregioes", Microrregiao.class);
+    }
+
+    /**
+     * Lista as microrregiões contidas em um recorte territorial (uma região, uma UF ou uma mesorregião).
+     *
+     * @param escopo recorte-pai (região, UF ou mesorregião)
+     * @return a lista imutável de microrregiões do recorte, vazia quando não há dados
+     * @throws NullPointerException quando {@code escopo} é nulo
+     * @since 04/12/2026
+     */
+    public List<Microrregiao> listarMicrorregioes(Escopo escopo) {
+        Objects.requireNonNull(escopo, "escopo não pode ser nulo.");
+        return this.transporte.obterLista(
+                this.urlBase + CAMINHO + escopo.caminho() + "/microrregioes", Microrregiao.class);
     }
 
     /**

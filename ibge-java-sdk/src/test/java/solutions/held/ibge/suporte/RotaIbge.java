@@ -30,11 +30,17 @@ public enum RotaIbge {
     /** {@code GET /localidades/mesorregioes/{id}} — busca uma mesorregião. */
     MESORREGIOES_BUSCAR,
 
+    /** {@code GET /localidades/{escopo}/mesorregioes} — lista mesorregiões de um recorte territorial. */
+    MESORREGIOES_POR_ESCOPO,
+
     /** {@code GET /localidades/microrregioes} — lista as microrregiões. */
     MICRORREGIOES_LISTAR,
 
     /** {@code GET /localidades/microrregioes/{id}} — busca uma microrregião. */
     MICRORREGIOES_BUSCAR,
+
+    /** {@code GET /localidades/{escopo}/microrregioes} — lista microrregiões de um recorte territorial. */
+    MICRORREGIOES_POR_ESCOPO,
 
     /** {@code GET /localidades/municipios} — lista os municípios. */
     MUNICIPIOS_LISTAR,
