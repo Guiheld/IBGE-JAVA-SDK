@@ -10,4 +10,4 @@ Parte de Guiheld/java-sdks-hub#4.
 - [ ] `mvn spotless:apply` rodado (formatação palantir-java-format).
 - [ ] Javadoc em pt-BR na API pública nova/alterada.
 - [ ] Testes offline (`HttpServer` do JDK) e, quando aplicável, ao vivo (`@RequerIbge`) cobrindo a mudança.
-- [ ] `CHANGELOG.md` atualizado em `## [0.1.0] — Não lançado`.
+- [ ] `CHANGELOG.md` atualizado em `## [0.3.0-SNAPSHOT] — Não lançado`.

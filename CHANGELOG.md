@@ -5,7 +5,7 @@ Todas as mudanças relevantes deste projeto serão documentadas neste arquivo.
 O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto adota o
 [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
-## [0.2.0] — Não lançado
+## [0.2.0] — 2026-12-11
 
 ### Adicionado
 - Sub-API de **Metadados** (`ibge.metadados()`, `/api/v2/metadados`) — a base de metadados das pesquisas
