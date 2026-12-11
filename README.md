@@ -127,6 +127,18 @@ O ranking só vale para indicadores numéricos ou monetários (classes `N`/`$`);
 ou agrupador o IBGE responde `HTTP 500`. Localidades de mesmo valor compartilham o `ranking`, embora ocupem
 posições distintas.
 
+Metadados — a base de metadados das pesquisas (operações estatísticas):
+
+```java
+ibge.metadados().listarPesquisas();                   // catálogo de pesquisas com metadados (código + classificações)
+ibge.metadados().listarPeriodos("AC");                // períodos pesquisados da PAIC (pesquisa "AC")
+ibge.metadados().buscarMetadados("AC", 2003);         // Optional<Metadado>: metodologia, datas, temas, ocorrências
+ibge.metadados().buscarMetadados("AC", 2003, 0, 0);   // período preciso (ano/mês/ordem); mês só nas conjunturais
+```
+
+A pesquisa é identificada por um código alfabético (ex.: `"AC"`), não numérico — liste-os com
+`listarPesquisas()`. As datas vêm como `LocalDate` (formato `dd/MM/yyyy`; vazio vira `null`).
+
 As buscas por identificador devolvem `Optional`; as listagens, `List` imutável e nunca nula. Em
 Localidades e em CNAE, o IBGE responde `HTTP 200` com `[]` (não `404`) para identificadores inexistentes —
 a SDK traduz isso para um `Optional` vazio. Já em Agregados e em Pesquisas, um código inexistente provoca
