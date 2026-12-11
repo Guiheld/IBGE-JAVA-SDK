@@ -12,12 +12,12 @@ O starter traz o core (`ibge-java-sdk`) transitivamente — declare só o starte
 <dependency>
     <groupId>solutions.held</groupId>
     <artifactId>ibge-java-sdk-spring-boot-starter</artifactId>
-    <version>0.1.0</version>
+    <version>0.2.0</version>
 </dependency>
 ```
 
 ```kotlin
-implementation("solutions.held:ibge-java-sdk-spring-boot-starter:0.1.0")
+implementation("solutions.held:ibge-java-sdk-spring-boot-starter:0.2.0")
 ```
 
 ## Começo rápido

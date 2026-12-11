@@ -9,10 +9,10 @@ SDK Java 17 para as **APIs de dados públicas do IBGE** (`servicodados.ibge.gov.
 autenticação, com modelos imutáveis, enums tipados e transporte resiliente (retry, backoff e
 limitação de vazão). Dependência única em tempo de execução: Jackson.
 
-> **Status:** `0.1.0` lançado (GitHub Packages e Maven Central). O 1º ciclo cobriu a fundação +
-> **Localidades**, **Agregados/SIDRA** e **Nomes**, com o **starter Spring Boot**; o 2º ciclo, em
-> andamento, adiciona **CNAE**, **Pesquisas** e **Metadados**. O `1.0.0` fecha quando todas as sub-APIs
-> do IBGE estiverem cobertas.
+> **Status:** `0.2.0` lançado (GitHub Packages; Maven Central só a partir do `1.0.0`). O 1º ciclo cobriu
+> a fundação + **Localidades**, **Agregados/SIDRA** e **Nomes**, com o **starter Spring Boot**; o 2º ciclo
+> entregou **CNAE**, **Pesquisas** e **Metadados** (além de ampliar Localidades e Agregados). O `1.0.0`
+> fecha quando todas as sub-APIs do IBGE estiverem cobertas.
 
 ## Módulos
 
@@ -154,7 +154,7 @@ Com o starter, o `IbgeClient` é injetável e configurável por `ibge.*` — nad
 <dependency>
     <groupId>solutions.held</groupId>
     <artifactId>ibge-java-sdk-spring-boot-starter</artifactId>
-    <version>0.1.0</version>
+    <version>0.2.0</version>
 </dependency>
 ```
 
