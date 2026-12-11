@@ -8,6 +8,15 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e 
 ## [0.2.0] — Não lançado
 
 ### Adicionado
+- Sub-API de **Metadados** (`ibge.metadados()`, `/api/v2/metadados`) — a base de metadados das pesquisas
+  (operações estatísticas): o catálogo de pesquisas com metadados (`listarPesquisas`), os períodos
+  pesquisados (`listarPeriodos`) e os metadados completos de uma pesquisa num período (`buscarMetadados`,
+  com sobrecarga para ano/mês/ordem). Modelos novos em `model.metadados`: `PesquisaMetadado`,
+  `PeriodoMetadado`, `Metadado` (identidade, situação, periodicidade, URLs SIDRA/CONCLA, classificações
+  temáticas e ocorrências), `OcorrenciaPesquisa` (o detalhamento metodológico completo da operação, bilíngue),
+  `ClassificacaoTematica`, `ItemMetadado` e `InstrumentoColeta`. As datas vêm como `LocalDate` (formato
+  brasileiro `dd/MM/yyyy`, vazio → `null`). A pesquisa é identificada por código alfabético (validado como
+  alfanumérico, barrando injeção).
 - Sub-API de **CNAE** (`ibge.cnae()`, `/api/v2/cnae`) — a Classificação Nacional de Atividades Econômicas,
   em toda a hierarquia de cinco níveis (seção → divisão → grupo → classe → subclasse). Por nível: listar o
   nível inteiro (`listarSecoes`, `listarDivisoes`, …), buscar por identificador (`buscarClasse`, …) e

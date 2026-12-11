@@ -229,5 +229,14 @@ public enum RotaIbge {
     PESQUISAS_RESULTADOS,
 
     /** {@code GET /pesquisas/{id}/periodos/{p}/indicadores/{ind}/ranking} — ranking das localidades por indicador. */
-    PESQUISAS_RANKING
+    PESQUISAS_RANKING,
+
+    /** {@code GET /metadados/pesquisas} — lista as pesquisas com metadados associados. */
+    METADADOS_PESQUISAS,
+
+    /** {@code GET /metadados/pesquisas/{pesquisa}/periodos} — períodos com metadados de uma pesquisa. */
+    METADADOS_PERIODOS,
+
+    /** {@code GET /metadados/{pesquisa}/{ano}[/{mes}/{ordem}]} — metadados de uma pesquisa num período. */
+    METADADOS_DETALHE
 }

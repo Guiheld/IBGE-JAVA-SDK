@@ -4,6 +4,7 @@ import solutions.held.ibge.agregados.AgregadosApi;
 import solutions.held.ibge.cnae.CnaeApi;
 import solutions.held.ibge.internal.HttpTransport;
 import solutions.held.ibge.localidades.LocalidadesApi;
+import solutions.held.ibge.metadados.MetadadosApi;
 import solutions.held.ibge.nomes.NomesApi;
 import solutions.held.ibge.pesquisas.PesquisasApi;
 
@@ -12,8 +13,8 @@ import solutions.held.ibge.pesquisas.PesquisasApi;
  *
  * <p>
  *     Reúne as sub-APIs do IBGE — Localidades ({@link #localidades()}), Agregados/SIDRA
- *     ({@link #agregados()}), Nomes ({@link #nomes()}), CNAE ({@link #cnae()}) e Pesquisas
- *     ({@link #pesquisas()}) — e será ampliada a cada etapa. É imutável e segura para uso concorrente,
+ *     ({@link #agregados()}), Nomes ({@link #nomes()}), CNAE ({@link #cnae()}), Pesquisas
+ *     ({@link #pesquisas()}) e Metadados ({@link #metadados()}) — e será ampliada a cada etapa. É imutável e segura para uso concorrente,
  *     compartilhando internamente um único transporte HTTP (e, com ele, um único limitador de vazão por
  *     host). Crie com {@link #criar()} para usar a configuração padrão ou com
  *     {@link #comConfig(IbgeClientConfig)} para personalizá-la.
@@ -36,6 +37,7 @@ public final class IbgeClient {
     private final NomesApi nomes;
     private final CnaeApi cnae;
     private final PesquisasApi pesquisas;
+    private final MetadadosApi metadados;
 
     private IbgeClient(IbgeClientConfig config) {
         this.config = config;
@@ -45,6 +47,7 @@ public final class IbgeClient {
         this.nomes = new NomesApi(transporte, config.urlBase());
         this.cnae = new CnaeApi(transporte, config.urlBase());
         this.pesquisas = new PesquisasApi(transporte, config.urlBase());
+        this.metadados = new MetadadosApi(transporte, config.urlBase());
     }
 
     /**
@@ -116,6 +119,16 @@ public final class IbgeClient {
      */
     public PesquisasApi pesquisas() {
         return this.pesquisas;
+    }
+
+    /**
+     * Devolve a sub-API de Metadados: a base de metadados das pesquisas (operações estatísticas).
+     *
+     * @return a sub-API de Metadados
+     * @since 11/12/2026
+     */
+    public MetadadosApi metadados() {
+        return this.metadados;
     }
 
     /**
